@@ -11,10 +11,10 @@ const site = window.AINEX.contact.site;
 window.AINEX.PLANS = [
   { id: 'free', name: 'Ainexbot Free', price: '$0', monthly: 0, unit: 'forever', blurb: 'Your client portal',
     feats: ['Live project tracker with milestones', 'Files and deliverables in one place', 'Send requests and track them', 'Invoices and messages with Joshua'], cta: 'Start free' },
-  { id: 'pro', name: 'Ainexbot Pro', price: '$59', was: '$79', monthly: 59, unit: 'per month · founding price, locked in', blurb: 'Your business on autopilot', hot: true,
-    feats: ['Everything in Free', 'Leads, pipeline, inbox and online booking', '3 automations set up and kept running for you: speed-to-lead, missed-call text back, Google review requests', 'Weekly report: leads, bookings, reviews and website visits', 'Website uptime checks + 1 small change a month', 'Setup free · cancel any time'], cta: 'Start Pro' },
-  { id: 'ai', name: 'Ainexbot Pro + AI', price: '$129', monthly: 129, unit: 'per month', blurb: 'An AI that books for you',
-    feats: ['Everything in Pro', 'AI booking agent by SMS or chat', 'AI weekly summary with your to-do list', 'Google and Meta ad results in plain English', '2 hours of changes a month', 'Priority WhatsApp support'], cta: 'Start Pro + AI' }
+  { id: 'pro', name: 'Ainexbot Pro', price: '$59', was: '$79', monthly: 59, unit: 'per month · founding price for the first 20 clients', blurb: 'Your business on autopilot', hot: true,
+    feats: ['Everything in Free', 'Leads, pipeline, inbox and online booking', '3 automations set up and kept running for you: speed-to-lead, missed-call text back, Google review requests', 'Weekly report: leads, bookings, reviews and website visits', 'Website uptime checks + 1 small change a month', 'No setup fee · cancel any time'], cta: 'Start Pro' },
+  { id: 'ai', name: 'Ainexbot Pro + AI', price: '$199', monthly: 199, unit: 'per month', blurb: 'An AI that books for you',
+    feats: ['Everything in Pro', 'AI booking agent by SMS or chat', 'AI weekly summary with your to-do list', 'Google and Meta ad results in plain English', '2 hours of changes a month', 'Priority WhatsApp support', 'No setup fee · cancel any time'], cta: 'Start Pro + AI' }
 ];
 
 /* done-for-you monthly services (on the client's own tools) */
@@ -43,8 +43,8 @@ window.AINEX.PROJECTS = [
     feats: ['Your jobs, team and numbers on one screen', 'Owner and team views', 'Live sync with your CRM', 'Exports and reports'] },
   { id: 'app', name: 'Custom installable app', usd: 1500, from: true, time: '4–8 weeks', img: 'thumbs2',
     feats: ['Installs from the browser, no app store', 'Your logo, colours and icon', 'Built around how your team works', 'Works on iPhone, Android and desktop'] },
-  { id: 'autopilot', name: 'AI Ad Autopilot', usd: 800, mo: 299, from: false, time: '2–4 weeks', img: 'megaphone2',
-    feats: ['Every ad account checked every morning', 'Creative briefs and new ads, built paused', 'Nothing spends without your approval', 'Judged on booked jobs, not cheap leads'] }
+  { id: 'autopilot', name: 'AI Ad Autopilot', usd: 1000, mo: 499, from: false, time: '2–4 weeks', img: 'megaphone2',
+    feats: ['Up to 5 ad accounts, then $79/mo per extra account', 'Every ad account checked every morning', 'Creative briefs and new ads, built paused', 'Nothing spends without your approval', 'Judged on booked jobs, not cheap leads'] }
 ];
 window.AINEX.EXTRA = { hour: 20, seo: 199, ads: 249 };
 
