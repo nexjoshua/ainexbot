@@ -1,0 +1,2 @@
+Copy everything from your ainexdev "assets/funnels" folder here (files named <id>-desktop.jpg).
+Missing screenshots show the funnel headline on a navy card instead.

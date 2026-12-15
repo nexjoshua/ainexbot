@@ -1,0 +1,27 @@
+# Ainexbot
+
+> Ainexbot is a web, automation and AI studio for service businesses, founded by Joshua Mendoza in Antipolo, Rizal, Philippines. It builds custom websites and 3D websites, automations on GoHighLevel, Zapier, Make and n8n, project dashboards, custom installable apps (PWAs) and AI systems such as SMS booking agents and an AI Ad Autopilot. It also manages client platforms, local SEO and Google and Meta ads. All pricing is in US dollars. Prospects can book a free 30-minute strategy call. Every client gets the free Ainexbot dashboard.
+
+## Pages
+- [Home](https://bot.ainexdev.com/): overview, services, time-back calculator, featured websites
+- [Services](https://bot.ainexdev.com/services.html): websites and 3D websites, automation, AI systems, dashboards, custom apps, platform management, SEO and ads
+- [AI Ad Autopilot](https://bot.ainexdev.com/autopilot.html): AI that checks every ad account each morning, writes creative briefs and builds ads paused for human approval, judged on booked jobs
+- [Custom apps](https://bot.ainexdev.com/apps.html): installable branded apps, with an interactive app builder
+- [Our work](https://bot.ainexdev.com/work.html): MK Sushi Bar 3D site, Coastal Air & Electrical, Lovesick Wedding Photography, North City Roofing site and app, 17 aircon and roofing ad funnels, case studies
+- [Pricing](https://bot.ainexdev.com/pricing.html): all USD and negotiable. Ainexbot Free; Ainexbot Pro $59/month (founding price); Pro + AI $129/month; landing page $250; websites from $600; 3D websites from $1,500; automation from $350; AI booking agent $500 + $79/month; dashboards from $900; apps from $1,500; AI Ad Autopilot $800 + $299/month; Care $149/month; Growth $349/month; hourly from $20
+- [Hire me](https://bot.ainexdev.com/hire.html): hire Joshua per project, monthly, hourly or part/full-time; email shuakai15@gmail.com or WhatsApp +63 969 617 1479
+- [Free strategy call](https://bot.ainexdev.com/call.html): book a free 30-minute call with Joshua
+- [Free dashboard](https://bot.ainexdev.com/features.html): the Ainexbot client dashboard
+
+## Guides
+- [Speed to lead: why the first business to reply usually wins the job](https://bot.ainexdev.com/blog/speed-to-lead.html): Why replying to new enquiries in minutes, not hours, wins more jobs for service businesses, and how to set up an instant reply that still sounds human.
+- [Missed-call text back: how it works, and 5 messages you can copy](https://bot.ainexdev.com/blog/missed-call-text-back.html): A missed-call text back sends an instant SMS when you can’t answer the phone. Here is how it works for tradies and service businesses, with five ready-to-use templates.
+- [How an AI SMS agent books calls (and when it should hand off to a person)](https://bot.ainexdev.com/blog/ai-booking-agent-sms.html): What an AI booking agent does, how it books calls inside a text conversation, and the safety rules we use so it never pushes a customer who said no.
+- [How to ask for Google reviews without being awkward (with templates)](https://bot.ainexdev.com/blog/google-review-requests.html): When to ask customers for a Google review, what to say, and how to automate review requests after every completed job.
+- [The 5 Meta ads numbers a service business should check every week](https://bot.ainexdev.com/blog/meta-ads-numbers.html): A plain-English guide to the five Facebook and Instagram ad numbers that matter most for trades and local service businesses: cost per lead, CTR, CPM, frequency and booked rate.
+- [Aircon lead follow-up checklist for Australian installers](https://bot.ainexdev.com/blog/aircon-lead-follow-up-australia.html): A practical checklist for Australian air conditioning businesses: quote funnels, fast replies, booking, AI follow-up and reminders, based on funnels built for NSW, QLD, VIC and WA installers.
+
+## Contact
+- WhatsApp: +63 969 617 1479
+- Email: shuakai15@gmail.com
+- Founder site: https://ainexdev.com

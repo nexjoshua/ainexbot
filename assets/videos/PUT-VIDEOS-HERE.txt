@@ -1,0 +1,6 @@
+Copy these from your ainexdev "videos" folder into this folder (same names):
+  mksushi-desktop.mp4, mksushi-phone.mp4
+  coastal-video.mp4, coastal-phone.mp4
+  lovesick-video.mp4, lovesick-phone.mp4
+Optional: ncr-website.mov (the North City Roofing site recording). If it is missing, the online copy is used.
+If any file is missing, the site loads the same file from ainexdev.com instead.

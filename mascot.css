@@ -1,0 +1,45 @@
+/* =========================================================
+   Ainexbot mascot — the interactive robot face
+   ========================================================= */
+.mascot{position:relative;display:inline-block;width:var(--size,220px);aspect-ratio:240/262;user-select:none;-webkit-tap-highlight-color:transparent}
+.mascot svg{width:100%;height:100%;display:block;overflow:visible;cursor:pointer}
+.mascot .float{animation:mfloat 4s ease-in-out infinite;transform-origin:120px 150px}
+@keyframes mfloat{50%{transform:translateY(-6px)}}
+.mascot .shadow{animation:mshadow 4s ease-in-out infinite;transform-origin:120px 252px}
+@keyframes mshadow{50%{transform:scaleX(.86);opacity:.12}}
+.mascot .head,.mascot .eyes,.mascot .hand{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.mascot .head{transform-origin:120px 140px}
+.mascot .antenna{transform-origin:120px 30px;transition:transform .3s}
+.mascot:hover .antenna{animation:mwobble .8s ease-in-out}
+@keyframes mwobble{25%{transform:rotate(12deg)}50%{transform:rotate(-9deg)}75%{transform:rotate(5deg)}}
+/* eye shapes: open (default), happy, closed, sad, wow */
+.mascot .e-open,.mascot .e-happy,.mascot .e-closed,.mascot .e-sad,.mascot .e-wow{transition:opacity .15s}
+.mascot .e-happy,.mascot .e-closed,.mascot .e-sad,.mascot .e-wow{opacity:0}
+.mascot.is-happy .e-open,.mascot.is-shy .e-open,.mascot.is-sad .e-open,.mascot.is-wow .e-open,.mascot.is-sleep .e-open{opacity:0}
+.mascot.is-happy .e-happy,.mascot.is-shy .e-closed,.mascot.is-sleep .e-closed,.mascot.is-sad .e-sad,.mascot.is-wow .e-wow{opacity:1}
+.mascot .lids{transform-origin:0 96px;transform:scaleY(1);transition:transform .08s}
+.mascot.blink .lids{transform:scaleY(.08)}
+/* hands */
+.mascot .hand-l{transform:translate(0,0)}
+.mascot .hand-r{transform:translate(0,0)}
+.mascot.is-shy .hand-l{transform:translate(36px,-94px) scale(1.35) rotate(-10deg)}
+.mascot.is-shy .hand-r{transform:translate(-36px,-94px) scale(1.35) rotate(10deg)}
+.mascot.is-peek .hand-l{transform:translate(36px,-94px) scale(1.35) rotate(-10deg)}
+.mascot.is-peek .hand-r{transform:translate(-10px,-40px) rotate(30deg)}
+.mascot.wave:not(.is-shy):not(.is-peek) .hand-r{animation:mwave 1.1s ease-in-out}
+@keyframes mwave{0%,100%{transform:translate(0,0)}20%,60%{transform:translate(8px,-70px) rotate(-18deg)}40%,80%{transform:translate(14px,-74px) rotate(14deg)}}
+.mascot.is-happy .float{animation:mhop .6s ease-out,mfloat 4s ease-in-out .6s infinite}
+@keyframes mhop{30%{transform:translateY(-16px)}60%{transform:translateY(2px)}}
+.mascot.shake .head{animation:mshake .45s}
+@keyframes mshake{20%,60%{transform:translateX(-8px) rotate(-4deg)}40%,80%{transform:translateX(8px) rotate(4deg)}}
+.mascot .zz{opacity:0;transition:opacity .3s}
+.mascot.is-sleep .zz{opacity:1}
+/* speech bubble */
+.mascot .say{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translate(-50%,6px);background:#fff;color:#0d0d0e;border:1px solid #e4e4e7;box-shadow:0 10px 24px rgba(16,24,40,.12);border-radius:14px;padding:8px 12px;font:600 14px/1.35 Inter,system-ui,sans-serif;width:max-content;max-width:240px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:3}
+.mascot .say::after{content:"";position:absolute;left:50%;top:100%;width:12px;height:12px;background:#fff;border-right:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7;transform:translate(-50%,-6px) rotate(45deg)}
+.mascot .say.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.mascot *{animation:none!important;transition:none!important}}
+/* bubble to the left (for tight corners) */
+.mascot.say-left .say{left:auto;right:calc(100% + 6px);bottom:auto;top:30%;transform:translate(6px,0)}
+.mascot.say-left .say.on{transform:translate(0,0)}
+.mascot.say-left .say::after{left:100%;top:50%;transform:translate(-6px,-50%) rotate(-45deg)}
