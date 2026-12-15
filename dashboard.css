@@ -429,3 +429,22 @@ body:has(.convo) .fab{display:none}
 .convo{height:calc(100vh - 236px)}
 @media(max-width:760px){.convo{height:auto}}
 @media(max-width:600px){#planTag{display:none}}
+
+/* ===== a touch of blue (brand accent) ===== */
+:root{--blue:#2563eb;--blue-soft:#eff6ff;--blue-line:#bfdbfe}
+:focus-visible{outline-color:var(--blue)}
+.nav a.on{box-shadow:inset 3px 0 0 var(--blue)}
+.nav a.on .ico{color:var(--blue)}
+.kpi .lab .ico{color:var(--blue)}
+.ranges button.on{background:var(--blue);border-color:var(--blue)}
+.bars .t i{background:var(--blue)}
+.convo .lst button.on{background:var(--blue-soft);box-shadow:inset 3px 0 0 var(--blue)}
+.day.today h4{background:var(--blue)}
+.tag.dark{background:var(--blue);border-color:var(--blue)}
+.chead a,.view a.small{color:var(--blue)}
+.swpop button.on{background:var(--blue)}.swpop button.on .av{background:#1d4ed8}
+.switch .av{background:var(--blue);color:#fff}
+.sample{background:var(--blue-soft);border-color:var(--blue-line);color:#1e40af}
+.cinfo .av.lg{background:var(--blue-soft);color:var(--blue)}
+.deal:hover{border-color:var(--blue-line)}
+.col.over{outline:2px dashed var(--blue)}
