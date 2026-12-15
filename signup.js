@@ -6,7 +6,7 @@ const { PLANS, contact } = window.AINEX;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const bot = Mascot.mount($('#bot'), { size: 'min(260px,46vw)', greet: 'Let’s set you up!', lines: ['Almost there!', 'I can’t wait to meet your leads.', 'Beep boop!'] });
 if (!Auth.live) $('#modeNote').hidden = false;
-if (Auth.social($('#social'), 'Sign up with', m => { $('#err').textContent = m; bot.set('sad', 1600); })) $('#socialWrap').hidden = false;
+if (Auth.social && Auth.social($('#social'), 'Sign up with', m => { $('#err').textContent = m; bot.set('sad', 1600); })) $('#socialWrap').hidden = false;
 
 let step = 1;
 const want = new URLSearchParams(location.search).get('plan');
