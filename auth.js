@@ -101,7 +101,11 @@ const Auth = {
     return data.session ? { ...(s || {}), ...fromUser(data.session.user) } : null;   // account details from Supabase win, so plan changes show up
   },
   update(patch) { const s = get(SESSION) || {}; put(SESSION, { ...s, ...patch }); },
-  async signOut() { if (live) { try { (await sb()).auth.signOut(); } catch (e) {} } del(SESSION); },
+  async signOut() {
+    del(SESSION);
+    if (live) { try { await (await sb()).auth.signOut({ scope: 'local' }); } catch (e) {} }
+    try { Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}   // make sure the Supabase session is gone even if the call failed
+  },
   /* password reset: the email link opens login.html with #...type=recovery */
   recovering: /type=recovery/.test(location.hash),
   async setPassword(password) {
