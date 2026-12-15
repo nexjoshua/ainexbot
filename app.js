@@ -112,21 +112,20 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 const acct = () => S.subs.find(s => s.id === S.cur) || null;
 
 /* ---------- navigation ---------- */
-const NAV = [
-  ['project', 'My project'], ['agency', 'Sub-accounts'], ['-'],
-  ['dashboard', 'Dashboard', 1], ['conversations', 'Conversations', 1], ['contacts', 'Contacts', 1], ['opportunities', 'Opportunities', 1], ['calendars', 'Calendars', 1], ['reporting', 'Ad reporting', 1], ['-'],
-  ['automation', 'Automation', 0, 'Managed'], ['agents', 'AI Agents'], ['-'],
-  ['work', 'Our work'], ['packages', 'Packages'], ['contact', 'Contact us']
-];
-const TITLES = { project: 'My project', agency: 'Sub-accounts', dashboard: 'Dashboard', conversations: 'Conversations', contacts: 'Contacts', opportunities: 'Opportunities', calendars: 'Calendars', reporting: 'Ad reporting', automation: 'Automation', agents: 'AI Agents', builder: 'Automation', work: 'Our work', packages: 'Packages', contact: 'Contact us' };
-const needsAcct = r => NAV.some(n => n[0] === r && n[2]);
+/* GHL style: the agency view and each sub-account get their own menu */
+const ACCT_ROUTES = ['dashboard', 'conversations', 'calendars', 'contacts', 'opportunities', 'reporting'];
+const NAV_AGENCY = [['§', 'Agency'], ['agency', 'Sub-accounts'], ['project', 'My project'], ['§', 'Tools'], ['automation', 'Automation', 0, 'Managed'], ['agents', 'AI Agents'], ['§', 'Ainexbot'], ['work', 'Our work'], ['packages', 'Packages'], ['contact', 'Contact us']];
+const NAV_ACCT = [['dashboard', 'Dashboard'], ['conversations', 'Conversations'], ['calendars', 'Calendars'], ['contacts', 'Contacts'], ['opportunities', 'Opportunities'], ['reporting', 'Reporting'], ['§', 'Automate'], ['automation', 'Automation', 0, 'Managed'], ['agents', 'AI Agents'], ['§', 'Account'], ['project', 'My project'], ['packages', 'Packages'], ['contact', 'Contact us']];
+const TITLES = { project: 'My project', agency: 'Sub-accounts', dashboard: 'Dashboard', conversations: 'Conversations', contacts: 'Contacts', opportunities: 'Opportunities', calendars: 'Calendars', reporting: 'Reporting', automation: 'Automation', agents: 'AI Agents', builder: 'Automation', work: 'Our work', packages: 'Packages', contact: 'Contact us' };
+const needsAcct = r => ACCT_ROUTES.includes(r);
 const SAMPLE_TXT = '<span class="sample">Sample data · anything you add is saved on this device</span>';
 const sampleTag = a => (a ? a.sample : S.subs.some(x => x.sample)) ? SAMPLE_TXT : '';
 
 function renderChrome(r) {
   const active = r === 'builder' ? 'automation' : r;
-  $('#nav').innerHTML = NAV.map(n => n[0] === '-' ? '<hr>' : `<a href="#${n[0]}" class="${active === n[0] ? 'on' : ''}">${I(IC[n[0]])}${n[1]}${n[3] ? `<span class="pill">${n[3]}</span>` : ''}</a>`).join('');
   const a = acct();
+  $('#nav').innerHTML = (a ? NAV_ACCT : NAV_AGENCY).map(n => n[0] === '§' ? `<p class="navlab">${n[1]}</p>` : `<a href="#${n[0]}" class="${active === n[0] ? 'on' : ''}">${I(IC[n[0]])}${n[1]}${n[3] ? `<span class="pill">${n[3]}</span>` : ''}</a>`).join('');
+  $('#swPop').hidden = true;
   $('#swAv').textContent = a ? initials(a.name) : 'AG';
   $('#swName').textContent = a ? a.name : 'Agency view';
   $('#swSub').textContent = a ? a.city : 'All sub-accounts';
@@ -203,10 +202,13 @@ V.conversations = a => {
   const threads = a.contacts.filter(c => c.msgs && c.msgs.length);
   let cur = threads.find(c => c.id === S.thread) || threads[0];
   return `<div class="phead"><div><h1>Conversations</h1><p>SMS and chat messages with your leads.</p></div></div>${sampleTag(a)}
-  <div class="card convo"><div class="lst">${threads.map(c => `<button type="button" data-thread="${c.id}" class="${cur && cur.id === c.id ? 'on' : ''}"><span class="who"><span class="av">${esc(initials(c.name))}</span></span><div style="min-width:0;flex:1"><b>${esc(c.name)}</b><p>${esc(c.msgs[c.msgs.length - 1].t)}</p></div></button>`).join('') || '<p class="mute" style="padding:16px">No conversations yet.</p>'}</div>
+  <div class="card convo ${cur ? 'has-info' : ''}"><div class="lst"><div class="lsth"><b>Inbox</b><span class="small mute">${threads.length} chats</span></div>${threads.map(c => `<button type="button" data-thread="${c.id}" class="${cur && cur.id === c.id ? 'on' : ''}"><span class="who"><span class="av">${esc(initials(c.name))}</span></span><div style="min-width:0;flex:1"><b>${esc(c.name)}</b><p>${esc(c.msgs[c.msgs.length - 1].t)}</p></div></button>`).join('') || '<p class="mute" style="padding:16px">No conversations yet.</p>'}</div>
   <div class="thread">${cur ? `<div class="th"><span class="who"><span class="av">${esc(initials(cur.name))}</span></span><div><b>${esc(cur.name)}</b><div class="small mute">${esc(cur.phone)} · ${esc(cur.source)}</div></div></div>
     <div class="msgs" id="msgs">${cur.msgs.map(m => `<div class="m ${m.me ? 'me' : ''}">${esc(m.t)}<small>${esc(m.at)}</small></div>`).join('')}</div>
-    <form class="compose" id="compose" data-id="${cur.id}"><input class="input" name="t" placeholder="Type a message" autocomplete="off" aria-label="Message"><button class="btn" type="submit">${I(IC.send)}Send</button></form>` : ''}</div></div>`;
+    <form class="compose" id="compose" data-id="${cur.id}"><input class="input" name="t" placeholder="Type a message" autocomplete="off" aria-label="Message"><button class="btn" type="submit">${I(IC.send)}Send</button></form>` : ''}</div>
+  ${cur ? `<aside class="cinfo"><div class="cinfo-h"><span class="av lg">${esc(initials(cur.name))}</span><b>${esc(cur.name)}</b><span class="small mute">${esc(cur.phone)}</span></div>
+    <dl><div><dt>Source</dt><dd>${esc(cur.source)}</dd></div><div><dt>Stage</dt><dd><span class="tag ${cur.stage === 'Won' ? 'dark' : 'out'}">${esc(cur.stage)}</span></dd></div><div><dt>Deal value</dt><dd>${money(cur.value)}</dd></div><div><dt>Created</dt><dd>${fmtDay(cur.created)}</dd></div></dl>
+    <div class="cinfo-acts">${STAGES.indexOf(cur.stage) < 3 ? `<button class="btn block" data-mv="${cur.id}" type="button">Move to ${STAGES[STAGES.indexOf(cur.stage) + 1]}</button>` : ''}<button class="btn sec block" id="newAppt" type="button">${I(IC.calendars)}Book appointment</button></div></aside>` : ''}</div>`;
 };
 
 V.contacts = a => {
@@ -438,16 +440,16 @@ V.project = () => {
   const ms = [['Strategy call and plan', 1], ['Design approved', 1], ['Main pages built', 1], ['Automations connected', 2], ['Testing and launch', 0]];
   const done = ms.filter(m => m[1] === 1).length, pct = Math.round((done + .5) / ms.length * 100);
   const rq = [['Change the hero photo', 'Done'], ['Add a Spanish version', 'In progress'], ['New pricing section', 'Received']];
-  const st = { Done: 'background:#dcfce7;color:#15803d', 'In progress': 'background:#fef3c7;color:#b45309', Received: 'background:#eaf0f7;color:#667085' };
+  const st = { Done: 'background:#e4e4e7;color:#18181b', 'In progress': 'background:#f4f4f5;color:#3f3f46', Received: 'background:#f0f0f1;color:#71717a' };
   return `<div class="phead"><div><h1>My project</h1><p>Where your build is, what's next and everything we've shared.</p></div><div class="acts"><a class="btn" href="#contact" data-pick="A change request">${I(IC.plus)}New request</a></div></div>
   <span class="sample">Sample project · your real project appears here once we start</span>
   <div class="card" style="padding:20px;margin:14px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:17px">Website + automation build</b><span class="tag dark">${pct}% done · launch Jan 20</span></div>
-    <div style="height:10px;border-radius:10px;background:var(--soft);margin:14px 0;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:linear-gradient(90deg,var(--primary),#3b6fd8)"></i></div>
-    <div style="display:grid;gap:8px">${ms.map(([t, s]) => `<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:${s === 2 ? '#eef4ff' : 'var(--page)'};font-weight:${s === 2 ? 700 : 500};color:${s === 0 ? 'var(--mute)' : 'var(--ink)'}"><span style="width:12px;height:12px;border-radius:50%;flex:none;${s === 1 ? 'background:#16a34a' : s === 2 ? 'border:2px solid var(--primary);box-shadow:0 0 0 4px rgba(59,111,216,.2)' : 'border:2px solid #c6d3ea'}"></span>${t}${s === 2 ? ' · in progress' : ''}</div>`).join('')}</div></div>
+    <div style="height:10px;border-radius:10px;background:var(--soft);margin:14px 0;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:linear-gradient(90deg,var(--primary),#52525b)"></i></div>
+    <div style="display:grid;gap:8px">${ms.map(([t, s]) => `<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:${s === 2 ? '#f4f4f5' : 'var(--page)'};font-weight:${s === 2 ? 700 : 500};color:${s === 0 ? 'var(--mute)' : 'var(--ink)'}"><span style="width:12px;height:12px;border-radius:50%;flex:none;${s === 1 ? 'background:#3f3f46' : s === 2 ? 'border:2px solid var(--primary);box-shadow:0 0 0 4px rgba(59,111,216,.2)' : 'border:2px solid #d4d4d8'}"></span>${t}${s === 2 ? ' · in progress' : ''}</div>`).join('')}</div></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
     <div class="card" style="padding:18px"><b>Requests</b><div style="display:grid;gap:8px;margin-top:10px">${rq.map(([t, s]) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:10px;background:var(--page);font-size:14px"><span>${t}</span><span style="font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;${st[s]}">${s}</span></div>`).join('')}</div></div>
-    <div class="card" style="padding:18px"><b>Files & logins</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${['Brand-kit.zip', 'Homepage-v3.pdf', 'Sitemap.pdf', 'Logins (secure)'].map(f => `<span style="font-size:13px;padding:6px 10px;border-radius:8px;border:1px dashed #c6d3ea">${f}</span>`).join('')}</div></div>
-    <div class="card" style="padding:18px"><b>Invoices</b><div style="display:grid;gap:8px;margin-top:10px">${[['Deposit (50%)', 'Paid'], ['Final payment', 'On launch']].map(([t, s]) => `<div style="display:flex;justify-content:space-between;padding:9px 12px;border-radius:10px;background:var(--page);font-size:14px"><span>${t}</span><b style="font-size:13px;color:${s === 'Paid' ? '#15803d' : 'var(--mute)'}">${s}</b></div>`).join('')}</div></div>
+    <div class="card" style="padding:18px"><b>Files & logins</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${['Brand-kit.zip', 'Homepage-v3.pdf', 'Sitemap.pdf', 'Logins (secure)'].map(f => `<span style="font-size:13px;padding:6px 10px;border-radius:8px;border:1px dashed #d4d4d8">${f}</span>`).join('')}</div></div>
+    <div class="card" style="padding:18px"><b>Invoices</b><div style="display:grid;gap:8px;margin-top:10px">${[['Deposit (50%)', 'Paid'], ['Final payment', 'On launch']].map(([t, s]) => `<div style="display:flex;justify-content:space-between;padding:9px 12px;border-radius:10px;background:var(--page);font-size:14px"><span>${t}</span><b style="font-size:13px;color:${s === 'Paid' ? '#18181b' : 'var(--mute)'}">${s}</b></div>`).join('')}</div></div>
   </div>`;
 };
 
@@ -478,7 +480,10 @@ let pick = '', liveBot = null;
 function route() {
   let r = (location.hash || '').slice(1);
   if (!V[r]) r = S.cur ? 'dashboard' : 'agency';
-  if (needsAcct(r) && !acct()) r = 'agency';
+  if (needsAcct(r) && !acct()) {
+    if (S.subs.length) { S.cur = S.subs[0].id; save(); toast('Opened ' + S.subs[0].name + '. Use the switcher to change.'); }
+    else r = 'agency';
+  }
   renderChrome(r);
   $('#view').innerHTML = V[r](acct());
   $('#side').classList.remove('open');
@@ -499,14 +504,14 @@ function drawChart() {
     const mx = Math.max(4, Math.ceil(Math.max(...d) / 4) * 4) * 1.08;
     const x = i => p + i * (w - p - 12) / Math.max(1, d.length - 1), y = v => h - 28 - (v / mx) * (h - 48);
     const pts = d.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-    const top = Math.max(4, Math.ceil(Math.max(...d) / 4) * 4) , grid = [0, .25, .5, .75, 1].map(f => { const v = top * f; return `<line x1="${p}" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="#e1e7f0"/><text x="0" y="${y(v) + 4}" font-size="12" fill="#667085">${Math.round(v)}</text>`; }).join('');
+    const top = Math.max(4, Math.ceil(Math.max(...d) / 4) * 4) , grid = [0, .25, .5, .75, 1].map(f => { const v = top * f; return `<line x1="${p}" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="#e4e4e7"/><text x="0" y="${y(v) + 4}" font-size="12" fill="#71717a">${Math.round(v)}</text>`; }).join('');
     const t0 = addDays(today(), -(d.length - 1)), mid = addDays(today(), -Math.floor((d.length - 1) / 2));
     const lab = dt => dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     const last = d[d.length - 1];
-    el.innerHTML = `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3ea" stop-opacity=".55"/><stop offset="1" stop-color="#9fd3ea" stop-opacity="0"/></linearGradient></defs>${grid}<polygon points="${p},${h - 28} ${pts} ${x(d.length - 1)},${h - 28}" fill="url(#cg)"/><polyline points="${pts}" fill="none" stroke="#13235c" stroke-width="2.5" stroke-linejoin="round"/>
-      ${d.length <= 30 ? d.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="#13235c"/>`).join('') : ''}
-      <rect x="${x(d.length - 1) - 22}" y="${y(last) - 34}" width="44" height="24" rx="6" fill="#13235c"/><text x="${x(d.length - 1)}" y="${y(last) - 18}" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">${last}</text>
-      <text x="${p}" y="${h - 6}" font-size="12" fill="#667085">${lab(t0)}</text><text x="${(p + w) / 2}" y="${h - 6}" font-size="12" fill="#667085" text-anchor="middle">${lab(mid)}</text><text x="${w - 12}" y="${h - 6}" font-size="12" fill="#667085" text-anchor="end">Today</text>`;
+    el.innerHTML = `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a1a1aa" stop-opacity=".55"/><stop offset="1" stop-color="#a1a1aa" stop-opacity="0"/></linearGradient></defs>${grid}<polygon points="${p},${h - 28} ${pts} ${x(d.length - 1)},${h - 28}" fill="url(#cg)"/><polyline points="${pts}" fill="none" stroke="#0a0a0a" stroke-width="2.5" stroke-linejoin="round"/>
+      ${d.length <= 30 ? d.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="#0a0a0a"/>`).join('') : ''}
+      <rect x="${x(d.length - 1) - 22}" y="${y(last) - 34}" width="44" height="24" rx="6" fill="#0a0a0a"/><text x="${x(d.length - 1)}" y="${y(last) - 18}" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">${last}</text>
+      <text x="${p}" y="${h - 6}" font-size="12" fill="#71717a">${lab(t0)}</text><text x="${(p + w) / 2}" y="${h - 6}" font-size="12" fill="#71717a" text-anchor="middle">${lab(mid)}</text><text x="${w - 12}" y="${h - 6}" font-size="12" fill="#71717a" text-anchor="end">Today</text>`;
   };
   draw();
   if (drawChart.ro) drawChart.ro.disconnect();
@@ -523,9 +528,22 @@ function ask(title, fields, onOk) {
 }
 function testPanel() {
   const f = FLOWS[S.flow];
-  showPanel(f.tests ? `<h4>Go-live tests</h4><p>Every account is tested with the same five replies before it goes live.</p>${f.tests.map(([q, r]) => `<div style="padding:8px 0;border-top:1px solid #2a3c7a;font-size:13px"><b style="color:#fff">${q}</b><div style="color:#a9b4d2">${r}</div></div>`).join('')}`
+  showPanel(f.tests ? `<h4>Go-live tests</h4><p>Every account is tested with the same five replies before it goes live.</p>${f.tests.map(([q, r]) => `<div style="padding:8px 0;border-top:1px solid #2e2e33;font-size:13px"><b style="color:#fff">${q}</b><div style="color:#a1a1aa">${r}</div></div>`).join('')}`
     : `<h4>Test runs</h4><p>The Ainexbot team tests every workflow with sample leads before it goes live in your account.</p><a class="bbtn pub" href="#contact" data-pick="${f.name}">Request setup</a>`);
 }
+
+/* ---------- sub-account switcher (dropdown, like GHL) ---------- */
+function swPop(force) {
+  const p = $('#swPop'), open = force != null ? force : p.hidden;
+  if (!open) { p.hidden = true; return; }
+  const list = q => S.subs.filter(s => !q || (s.name + s.city).toLowerCase().includes(q)).map(s => `<button type="button" data-open="${s.id}" class="${s.id === S.cur ? 'on' : ''}"><span class="av">${esc(initials(s.name))}</span><span><b>${esc(s.name)}</b><small>${esc(s.city)}</small></span></button>`).join('') || '<p class="swnone">No sub-accounts match.</p>';
+  p.innerHTML = `<input class="input" id="swQ" type="search" placeholder="Search sub-accounts" aria-label="Search sub-accounts"><div class="swlist" id="swList">${list('')}</div>
+    <button type="button" class="swagency ${S.cur ? '' : 'on'}" data-agency><span class="av">AG</span><span><b>Agency view</b><small>All sub-accounts</small></span></button>`;
+  p.hidden = false; $('#swQ').focus();
+  $('#swQ').oninput = e => { $('#swList').innerHTML = list(e.target.value.toLowerCase()); };
+}
+document.addEventListener('click', e => { if (!e.target.closest('#swPop,#switchBtn')) $('#swPop').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#swPop').hidden = true; });
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
@@ -540,7 +558,8 @@ document.addEventListener('click', e => {
   if (t.dataset.closepanel != null) showPanel('');
   if (t.id === 'testBtn') { if ((S.btab || 'build') !== 'build') { S.btab = 'build'; S.showTest = 1; route(); } else testPanel(); }
   if (t.id === 'signOut') { Auth.signOut().then(() => location.href = 'login.html'); return; }
-  if (t.id === 'switchBtn') { S.cur = null; save(); location.hash = 'agency'; route(); return; }
+  if (t.id === 'switchBtn') { swPop(); return; }
+  if (t.dataset.agency != null) { S.cur = null; save(); location.hash = 'agency'; route(); return; }
   if (t.id === 'menuBtn') { $('#side').classList.toggle('open'); return; }
   if (t.id === 'newSub') ask('Create sub-account', [['name', 'Business name'], ['industry', 'Industry'], ['city', 'City']], v => { S.subs.push({ id: uid(), ...v, created: ymd(today()), contacts: [], appts: [], leads: Array(90).fill(0) }); toast('Sub-account created'); });
   const a = acct();
@@ -581,7 +600,7 @@ document.addEventListener('pointermove', e => { if (!pan) return; view.x = e.cli
 document.addEventListener('pointerup', () => { pan = null; const st = $('#stage'); if (st) st.classList.remove('grabbing'); });
 document.addEventListener('wheel', e => { const st = e.target.closest('#stage'); if (!st) return; e.preventDefault(); const r = st.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
 
-$('#yr').textContent = new Date().getFullYear();
+const yr = $('#yr'); if (yr) yr.textContent = new Date().getFullYear();
 addEventListener('hashchange', route);
 route();
 })();
