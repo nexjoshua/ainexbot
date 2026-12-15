@@ -17,7 +17,8 @@ const { PLANS, CASES } = window.AINEX;
 /* login check: no session = back to the log-in page */
 const SESSION = await Auth.session();
 if (!SESSION) { location.replace('login.html'); return; }
-const KEY = 'ainexbot.v2';
+const KEY = 'ainexbot.v2' + (Auth.live && !SESSION.demo ? '.' + SESSION.email : '');   // one copy per account on this device
+const CLOUD = Auth.live && !SESSION.demo;   // real accounts: data also saved to Supabase
 const MASCOT = 'assets/mascot.webp';
 
 /* ---------- helpers ---------- */
@@ -93,14 +94,21 @@ const fresh = () => ({
 });
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || !Array.isArray(S.subs)) { S = fresh(); }
+if (CLOUD) { try { const remote = await Auth.loadData(); if (remote && Array.isArray(remote.subs)) S = remote; } catch (e) {} }
+if (!S || !Array.isArray(S.subs)) { S = fresh(); if (CLOUD) { S.subs = []; } }   // real accounts start clean, no sample businesses
 S.user = { name: SESSION.name || '', email: SESSION.email, plan: SESSION.plan || 'Ainexbot Free' };
 if (SESSION.fresh && SESSION.biz) {
   /* first visit after sign-up: create the user's own sub-account */
   const own = { id: uid(), name: SESSION.biz, industry: 'My business', city: 'Add your city', created: ymd(today()), contacts: [], appts: [], leads: Array(90).fill(0) };
   S.subs.unshift(own); S.cur = own.id; Auth.update({ fresh: false });
 }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+if (CLOUD && !S.subs.length) {
+  /* real account with no business yet (e.g. confirmed by email first) */
+  const own = { id: uid(), name: SESSION.biz || 'My business', industry: 'My business', city: 'Add your city', created: ymd(today()), contacts: [], appts: [], leads: Array(90).fill(0) };
+  S.subs.push(own); S.cur = own.id;
+}
+let cloudT = 0;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (CLOUD) { clearTimeout(cloudT); cloudT = setTimeout(() => Auth.saveData(S), 1200); } };
 const acct = () => S.subs.find(s => s.id === S.cur) || null;
 
 /* ---------- navigation ---------- */
