@@ -531,3 +531,28 @@ a.tz.navy{color:#fff}
 @media(max-width:1100px){.tour{grid-template-columns:minmax(0,1fr)}.tour-tabs{flex-direction:row;overflow-x:auto;padding-bottom:4px}.tour-tabs button{flex:none}}
 @media(max-width:800px){.tour-main{grid-template-columns:minmax(0,1fr)}.tour-bot{width:96px;top:-70px}.tv-kpi{grid-template-columns:repeat(2,1fr)}}
 .pj-neg{align-self:flex-start}
+
+/* ===== social media: footer icons + "Follow Ainexbot" section ===== */
+.fsoc{display:flex;gap:10px;margin-top:16px}
+.fsoc a{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#e3e9f5;padding:0!important;transition:background .2s,transform .2s,color .2s}
+.fsoc a:hover{transform:translateY(-2px);color:#fff}
+.fsoc .fs-facebook:hover{background:#1877f2}.fsoc .fs-linkedin:hover{background:#0a66c2}.fsoc .fs-youtube:hover{background:#ff0000}.fsoc .fs-instagram:hover{background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888)}
+.sico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.socwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:48px;align-items:center}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.scard{display:flex;align-items:center;gap:14px;padding:18px;text-decoration:none;color:inherit}
+.scard .sic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:none}
+.scard .sic .sico{width:24px;height:24px}
+.s-facebook .sic{background:#1877f2}.s-linkedin .sic{background:#0a66c2}.s-youtube .sic{background:#ff0000}.s-instagram .sic{background:linear-gradient(45deg,#f09433,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888)}
+.scard .stx{flex:1;min-width:0;display:flex;flex-direction:column}
+.scard b{font-size:16px}.scard small{color:var(--mute);font-size:13px}.scard .stx>span{font-size:13px;color:var(--ink2);margin-top:4px}
+.scard .sfollow{font-size:13px;font-weight:700;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.scard:hover .sfollow{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sphone{display:block;max-width:330px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:0 30px 60px -20px rgba(19,35,92,.35);overflow:hidden;text-decoration:none;color:var(--ink);transform:rotate(2deg);transition:transform .3s}
+.sphone:hover{transform:rotate(0) translateY(-4px)}
+.sp-top{display:flex;align-items:center;gap:10px;padding:12px 14px}.sp-top img{width:34px;height:34px;border-radius:50%}
+.sp-top b{display:block;font-size:14px}.sp-top small{display:block;font-size:11px;color:var(--mute)}
+.sp-img{display:block;width:100%;height:auto}
+.sp-foot{display:flex;justify-content:space-around;padding:10px;font-size:12px;color:var(--ink2);border-top:1px solid var(--line)}
+@media(max-width:900px){.socwrap{grid-template-columns:1fr}.sphone{max-width:300px}}
+@media(max-width:560px){.sgrid{grid-template-columns:1fr}}
