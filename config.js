@@ -11,8 +11,8 @@
      the "anon public" key below. Nothing else needs to change.
    ========================================================= */
 window.AINEX = {
-  supabaseUrl: '',
-  supabaseKey: '',
+  supabaseUrl: 'https://nowrqacpfeggidryuygl.supabase.co',
+  supabaseKey: 'sb_publishable_nGoF_PY8GLQsozB5QOqZew_KVxzCPPZ',
   contact: {
     wa: '639696171479',
     waShow: '+63 969 617 1479',
@@ -22,6 +22,7 @@ window.AINEX = {
     /* Free strategy call: paste your GHL or Calendly booking link here
        to add a "Book instantly in my calendar" button. Leave '' to use
        the WhatsApp / email request only. */
-    callUrl: ''
+    callUrl: '',
+    automationUrl: 'https://script.google.com/macros/s/AKfycbxy01FU24J2iKqrYMVdRWNIVBAD1xdsoJ86sucmn_3CoufN7bjQ68fkleq-6pFPinY/exec'
   }
 };
