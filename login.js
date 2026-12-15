@@ -26,10 +26,13 @@ if (Auth.live && Auth.recovering) {
   }, true);
   return;
 }
+Auth.social($('#social'), 'Continue with', m => { err.textContent = m; bot.set('sad', 1600); });
 if (/confirmed=1/.test(location.search)) { err.style.color = '#15803d'; err.textContent = 'Email confirmed! You can log in now.'; bot.set('happy', 2000); }
 
 /* already logged in? go straight to the dashboard */
-if (await Auth.session()) { location.replace('app.html'); return; }
+const already = await Auth.session();
+if (already && already.demo) await Auth.signOut();          // leaving the demo: show the real login form
+else if (already) { location.replace('app.html'); return; }
 
 bot.watch(email);
 pw.addEventListener('focus', () => bot.set(pw.type === 'password' ? 'shy' : 'peek').hush());
