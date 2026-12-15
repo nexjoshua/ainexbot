@@ -32,7 +32,17 @@ if (/confirmed=1/.test(location.search)) { err.style.color = '#15803d'; err.text
 /* already logged in? go straight to the dashboard */
 const already = await Auth.session();
 if (already && already.demo) await Auth.signOut();          // leaving the demo: show the real login form
-else if (already) { location.replace('app.html'); return; }
+else if (already) {                                          // signed in: say so instead of jumping to the dashboard
+  const f = $('#loginForm'), who = already.name || already.email || 'your account';
+  f.innerHTML = `<h1 style="font-size:28px;text-align:center;margin-bottom:6px">You're signed in</h1>
+    <p class="mute" style="text-align:center;margin:0 0 26px">Signed in as <b></b></p>
+    <a class="btn lg block cta" href="app.html">Open dashboard</a>
+    <button class="btn lg block sec" id="outBtn" type="button" style="margin-top:12px">Sign out</button>`;
+  f.querySelector('b').textContent = who;
+  bot.set('happy').say('Welcome back!', 2500);
+  $('#outBtn').addEventListener('click', async e => { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Signing out…'; await Auth.signOut(); location.replace('login.html'); });
+  return;
+}
 
 bot.watch(email);
 pw.addEventListener('focus', () => bot.set(pw.type === 'password' ? 'shy' : 'peek').hush());
