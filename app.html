@@ -9,11 +9,11 @@
 <meta name="claude:search" content="The Ainexbot dashboard app: a monochrome agency-style CRM with sub-accounts, conversations, contacts, a drag-and-drop pipeline, calendars, ad reports and a dark node-based automation builder, plus case studies, packages and a WhatsApp contact form.">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#13235c">
+<meta name="theme-color" content="#0a0a0a">
 <script>document.documentElement.classList.add('js','loading')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="mascot.css">
+<link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="mascot.css">
 </head>
 <body>
 <div class="pageload" aria-hidden="true"><div class="pl-in"><div class="pl-mark"><img src="assets/mark.svg" alt=""></div><span class="pl-bar"><i></i></span><span class="pl-txt">Loading Ainexbot</span></div></div>
@@ -25,6 +25,7 @@
       <span><b id="swName">Agency view</b><small id="swSub">All sub-accounts</small></span>
       <svg class="ico" viewBox="0 0 24 24"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></svg>
     </button>
+    <div class="swpop" id="swPop" hidden></div>
     <label class="sidesearch"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search contacts" aria-label="Search contacts"><kbd>/</kbd></label>
     <nav class="nav" id="nav"></nav>
     <div class="sidefoot">Made by Joshua Mendoza<br><a href="https://ainexdev.com" target="_blank" rel="noopener">ainexdev.com</a></div>
@@ -45,15 +46,6 @@
     <nav class="tabs" id="tabs" hidden></nav>
     <main class="view" id="view"><p class="mute">Loading Ainexbot…</p></main>
 
-    <footer class="foot">
-      <div class="cols">
-        <div><div class="brand"><img src="assets/logo-white.svg" alt="Ainexbot" style="height:30px;width:auto;border-radius:0;background:none"></div><p class="small">The AI-powered dashboard for local service businesses. Built in Antipolo, Rizal, Philippines.</p></div>
-        <div><h4>Platform</h4><a href="#dashboard">Dashboard</a><a href="#contacts">Contacts</a><a href="#opportunities">Pipeline</a><a href="#automation">Automations</a></div>
-        <div><h4>Company</h4><a href="work.html">Our work</a><a href="#packages">Packages</a><a href="https://ainexdev.com" target="_blank" rel="noopener">ainexdev.com</a></div>
-        <div><h4>Contact us</h4><a href="https://wa.me/639696171479" target="_blank" rel="noopener">WhatsApp +63 969 617 1479</a><a href="mailto:shuakai15@gmail.com">shuakai15@gmail.com</a><a href="#contact">Send us a message</a></div>
-      </div>
-      <div class="base">© <span id="yr"></span> Ainexbot by Joshua Mendoza · ainexdev.com</div>
-    </footer>
   </div>
 </div>
 
