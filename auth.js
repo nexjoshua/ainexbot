@@ -34,7 +34,11 @@ function sb() {
     document.head.appendChild(s);
   });
 }
-const fromUser = u => u && ({ id: u.id, email: u.email, ...(u.user_metadata || {}) });
+const fromUser = u => u && ({ id: u.id, email: u.email, ...(u.user_metadata || {}), name: (u.user_metadata || {}).name || (u.user_metadata || {}).full_name || '' });
+const SOCIAL = {
+  google: { name: 'Google', icon: '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>' },
+  facebook: { name: 'Facebook', icon: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M15.1 12.8h-2.3V21h-3.3v-8.2H7.9V10h1.6V8.3c0-2.3 1-3.6 3.6-3.6h2.1v2.8h-1.3c-1 0-1.1.4-1.1 1.1V10h2.4l-.1 2.8z"/></svg>' }
+};
 const here = page => location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, page);
 
 const Auth = {
@@ -115,7 +119,28 @@ const Auth = {
     const { error } = await c.from('workspaces').upsert({ user_id: ses.session.user.id, data: obj, updated_at: new Date().toISOString() });
     if (error) console.warn('[auth] save failed:', error.message);
   },
-  demo() { put(SESSION, { email: 'demo@ainexbot', name: '', biz: '', plan: 'Ainexbot Free', demo: true }); }
+  /* Google / Facebook sign-in. Turn each one on in Supabase first.
+     Which buttons show: AINEX.oauth in config.js, e.g. ['google', 'facebook']. Default: Google only. */
+  providers: live ? (Array.isArray(cfg.oauth) ? cfg.oauth : ['google']).filter(p => SOCIAL[p]) : [],
+  async oauth(provider) {
+    const c = await sb();
+    const { error } = await c.auth.signInWithOAuth({ provider, options: { redirectTo: here('app.html') } });
+    return error ? { error: error.message } : { ok: true };
+  },
+  /* draws the buttons into an element; onError(message) shows problems */
+  social(el, label, onError) {
+    if (!el || !Auth.providers.length) return false;
+    el.innerHTML = Auth.providers.map(p => `<button class="btn sec lg block social-btn" type="button" data-oauth="${p}">${SOCIAL[p].icon}<span>${label} ${SOCIAL[p].name}</span></button>`).join('');
+    el.hidden = false;
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('[data-oauth]'); if (!b) return;
+      b.disabled = true; b.querySelector('span').textContent = 'Opening ' + SOCIAL[b.dataset.oauth].name + '…';
+      try { const r = await Auth.oauth(b.dataset.oauth); if (r.error) throw new Error(r.error); }
+      catch (x) { b.disabled = false; b.querySelector('span').textContent = label + ' ' + SOCIAL[b.dataset.oauth].name; if (onError) onError(x.message); }
+    });
+    return true;
+  },
+  demo() { del(SESSION); put(SESSION, { email: 'demo@ainexbot', name: '', biz: '', plan: 'Ainexbot Free', demo: true }, sessionStorage); }   // demo lasts until the tab is closed
 };
 window.Auth = Auth;
 })();
