@@ -39,6 +39,17 @@ const SOCIAL = {
   google: { name: 'Google', icon: '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>' },
   facebook: { name: 'Facebook', icon: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M15.1 12.8h-2.3V21h-3.3v-8.2H7.9V10h1.6V8.3c0-2.3 1-3.6 3.6-3.6h2.1v2.8h-1.3c-1 0-1.1.4-1.1 1.1V10h2.4l-.1 2.8z"/></svg>' }
 };
+/* turn Supabase's technical messages into plain ones */
+const friendly = (m = '') => {
+  if (/rate limit|too many/i.test(m)) return 'Too many emails were sent from Ainexbot in the last hour. Please try again later, or use Google.';
+  if (/already registered|already been registered|already exists/i.test(m)) return 'An account with this email already exists. Try logging in instead.';
+  if (/not confirmed/i.test(m)) return 'Please confirm your email first. Check your inbox and spam folder for the link from Ainexbot.';
+  if (/invalid login|invalid credentials/i.test(m)) return 'That email and password don’t match.';
+  if (/password.*(short|least|weak)/i.test(m)) return 'Please use a stronger password: at least 8 characters.';
+  if (/signups? not allowed|signup.*disabled/i.test(m)) return 'New sign-ups are paused right now. Please message us on WhatsApp.';
+  if (/fetch|network|load the login/i.test(m)) return 'We couldn’t reach the login service. Check your connection and try again.';
+  return m || 'Something went wrong. Please try again.';
+};
 const here = page => location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, page);
 
 const Auth = {
@@ -48,7 +59,8 @@ const Auth = {
     if (live) {
       const c = await sb();
       const { data, error } = await c.auth.signUp({ email, password, options: { data: { name, biz, phone, plan }, emailRedirectTo: here('login.html?confirmed=1') } });
-      if (error) return { error: error.message };
+      if (error) return { error: friendly(error.message) };
+      if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) return { error: friendly('already registered') };   // Supabase hides existing accounts this way
       if (!data.session) return { ok: true, confirm: true };
       put(SESSION, { email, name, biz, phone, plan, fresh: true });
       return { ok: true };
@@ -66,7 +78,7 @@ const Auth = {
     if (live) {
       const c = await sb();
       const { data, error } = await c.auth.signInWithPassword({ email, password });
-      if (error) return { error: 'That email and password don’t match.' };
+      if (error) return { error: friendly(error.message) };
       put(SESSION, fromUser(data.user), remember ? localStorage : sessionStorage);
       return { ok: true };
     }
@@ -79,7 +91,7 @@ const Auth = {
     if (!live) return { error: 'Password reset works once real accounts are switched on.' };
     const c = await sb();
     const { error } = await c.auth.resetPasswordForEmail(String(email).trim(), { redirectTo: here('login.html') });
-    return error ? { error: error.message } : { ok: true };
+    return error ? { error: friendly(error.message) } : { ok: true };
   },
   async session() {
     const s = get(SESSION) || get(SESSION, sessionStorage);
@@ -95,7 +107,7 @@ const Auth = {
   async setPassword(password) {
     const c = await sb();
     const { error } = await c.auth.updateUser({ password });
-    return error ? { error: error.message } : { ok: true };
+    return error ? { error: friendly(error.message) } : { ok: true };
   },
   /* each user's dashboard data, saved in the "workspaces" table (see supabase-setup.sql) */
   async loadData() {
@@ -125,7 +137,7 @@ const Auth = {
   async oauth(provider) {
     const c = await sb();
     const { error } = await c.auth.signInWithOAuth({ provider, options: { redirectTo: here('app.html') } });
-    return error ? { error: error.message } : { ok: true };
+    return error ? { error: friendly(error.message) } : { ok: true };
   },
   /* draws the buttons into an element; onError(message) shows problems */
   social(el, label, onError) {
