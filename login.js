@@ -6,6 +6,28 @@ const bot = Mascot.mount($('#bot'), { size: '190px', greet: 'Hi again!', lines: 
 const email = $('#email'), pw = $('#password'), err = $('#err');
 if (!Auth.live) $('#modeNote').hidden = false;
 
+/* opened from a "reset password" email: ask for a new password first */
+if (Auth.live && Auth.recovering) {
+  const f = $('#loginForm');
+  f.innerHTML = `<h1 style="font-size:28px;text-align:center;margin-bottom:6px">Set a new password</h1><p class="mute" style="text-align:center;margin:0 0 26px">Choose a new password for your Ainexbot account.</p>
+    <label class="field">New password<input class="input" id="np1" type="password" minlength="8" autocomplete="new-password" required></label>
+    <label class="field">Type it again<input class="input" id="np2" type="password" minlength="8" autocomplete="new-password" required></label>
+    <p class="err" id="err2" role="alert"></p><button class="btn lg block cta" id="npGo" type="submit">Save new password</button>`;
+  bot.set('happy').say('Let’s get you back in!', 2500);
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); e.stopImmediatePropagation();
+    const a = $('#np1').value, b = $('#np2').value, er = $('#err2');
+    if (a.length < 8) { er.textContent = 'Use at least 8 characters.'; return; }
+    if (a !== b) { er.textContent = 'Those two passwords don’t match.'; bot.shake(); return; }
+    const r = await Auth.setPassword(a);
+    if (r.error) { er.textContent = r.error; bot.set('sad', 1600); return; }
+    bot.set('happy').say('Saved! Opening your dashboard…', 0);
+    setTimeout(() => location.replace('app.html'), 900);
+  }, true);
+  return;
+}
+if (/confirmed=1/.test(location.search)) { err.style.color = '#15803d'; err.textContent = 'Email confirmed! You can log in now.'; bot.set('happy', 2000); }
+
 /* already logged in? go straight to the dashboard */
 if (await Auth.session()) { location.replace('app.html'); return; }
 
