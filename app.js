@@ -508,9 +508,9 @@ function drawChart() {
     const t0 = addDays(today(), -(d.length - 1)), mid = addDays(today(), -Math.floor((d.length - 1) / 2));
     const lab = dt => dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     const last = d[d.length - 1];
-    el.innerHTML = `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a1a1aa" stop-opacity=".55"/><stop offset="1" stop-color="#a1a1aa" stop-opacity="0"/></linearGradient></defs>${grid}<polygon points="${p},${h - 28} ${pts} ${x(d.length - 1)},${h - 28}" fill="url(#cg)"/><polyline points="${pts}" fill="none" stroke="#0a0a0a" stroke-width="2.5" stroke-linejoin="round"/>
-      ${d.length <= 30 ? d.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="#0a0a0a"/>`).join('') : ''}
-      <rect x="${x(d.length - 1) - 22}" y="${y(last) - 34}" width="44" height="24" rx="6" fill="#0a0a0a"/><text x="${x(d.length - 1)}" y="${y(last) - 18}" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">${last}</text>
+    el.innerHTML = `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82f6" stop-opacity=".22"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></linearGradient></defs>${grid}<polygon points="${p},${h - 28} ${pts} ${x(d.length - 1)},${h - 28}" fill="url(#cg)"/><polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+      ${d.length <= 30 ? d.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="#2563eb"/>`).join('') : ''}
+      <rect x="${x(d.length - 1) - 22}" y="${y(last) - 34}" width="44" height="24" rx="6" fill="#2563eb"/><text x="${x(d.length - 1)}" y="${y(last) - 18}" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">${last}</text>
       <text x="${p}" y="${h - 6}" font-size="12" fill="#71717a">${lab(t0)}</text><text x="${(p + w) / 2}" y="${h - 6}" font-size="12" fill="#71717a" text-anchor="middle">${lab(mid)}</text><text x="${w - 12}" y="${h - 6}" font-size="12" fill="#71717a" text-anchor="end">Today</text>`;
   };
   draw();
