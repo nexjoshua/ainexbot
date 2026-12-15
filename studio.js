@@ -497,4 +497,10 @@ if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
   $$('.rv:not(.in)').forEach(el => io.observe(el));
 } else $$('.rv').forEach(el => el.classList.add('in'));
+
+/* signed in? the header "Log in" links become "Dashboard" */
+try {
+  const ls = Object.keys(localStorage), signedIn = ls.some(k => /^sb-.*-auth-token$/.test(k)) || localStorage.getItem('ainexbot.session') || sessionStorage.getItem('ainexbot.session');
+  if (signedIn) $$('a.login, a.navlogin').forEach(a => { a.textContent = 'Dashboard'; a.href = a.getAttribute('href').replace('login.html', 'app.html'); });
+} catch (e) {}
 })();
