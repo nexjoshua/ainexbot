@@ -34,7 +34,8 @@ function sb() {
     document.head.appendChild(s);
   });
 }
-const fromUser = u => u && ({ email: u.email, ...(u.user_metadata || {}) });
+const fromUser = u => u && ({ id: u.id, email: u.email, ...(u.user_metadata || {}) });
+const here = page => location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, page);
 
 const Auth = {
   live,
@@ -42,7 +43,7 @@ const Auth = {
     email = String(email).trim().toLowerCase();
     if (live) {
       const c = await sb();
-      const { data, error } = await c.auth.signUp({ email, password, options: { data: { name, biz, phone, plan } } });
+      const { data, error } = await c.auth.signUp({ email, password, options: { data: { name, biz, phone, plan }, emailRedirectTo: here('login.html?confirmed=1') } });
       if (error) return { error: error.message };
       if (!data.session) return { ok: true, confirm: true };
       put(SESSION, { email, name, biz, phone, plan, fresh: true });
@@ -73,7 +74,7 @@ const Auth = {
   async reset(email) {
     if (!live) return { error: 'Password reset works once real accounts are switched on.' };
     const c = await sb();
-    const { error } = await c.auth.resetPasswordForEmail(String(email).trim(), { redirectTo: location.href.replace(/[^/]*$/, 'login.html') });
+    const { error } = await c.auth.resetPasswordForEmail(String(email).trim(), { redirectTo: here('login.html') });
     return error ? { error: error.message } : { ok: true };
   },
   async session() {
@@ -81,10 +82,39 @@ const Auth = {
     if (!live || (s && s.demo)) return s;
     const c = await sb();
     const { data } = await c.auth.getSession();
-    return data.session ? { ...fromUser(data.session.user), ...(s || {}) } : null;
+    return data.session ? { ...(s || {}), ...fromUser(data.session.user) } : null;   // account details from Supabase win, so plan changes show up
   },
   update(patch) { const s = get(SESSION) || {}; put(SESSION, { ...s, ...patch }); },
   async signOut() { if (live) { try { (await sb()).auth.signOut(); } catch (e) {} } del(SESSION); },
+  /* password reset: the email link opens login.html with #...type=recovery */
+  recovering: /type=recovery/.test(location.hash),
+  async setPassword(password) {
+    const c = await sb();
+    const { error } = await c.auth.updateUser({ password });
+    return error ? { error: error.message } : { ok: true };
+  },
+  /* each user's dashboard data, saved in the "workspaces" table (see supabase-setup.sql) */
+  async loadData() {
+    if (!live) return null;
+    const s = get(SESSION) || get(SESSION, sessionStorage);
+    if (s && s.demo) return null;
+    const c = await sb();
+    const { data: ses } = await c.auth.getSession();
+    if (!ses.session) return null;
+    const { data, error } = await c.from('workspaces').select('data').eq('user_id', ses.session.user.id).maybeSingle();
+    if (error) { console.warn('[auth] load failed:', error.message); return null; }
+    return data ? data.data : null;
+  },
+  async saveData(obj) {
+    if (!live) return;
+    const s = get(SESSION) || get(SESSION, sessionStorage);
+    if (s && s.demo) return;
+    const c = await sb();
+    const { data: ses } = await c.auth.getSession();
+    if (!ses.session) return;
+    const { error } = await c.from('workspaces').upsert({ user_id: ses.session.user.id, data: obj, updated_at: new Date().toISOString() });
+    if (error) console.warn('[auth] save failed:', error.message);
+  },
   demo() { put(SESSION, { email: 'demo@ainexbot', name: '', biz: '', plan: 'Ainexbot Free', demo: true }); }
 };
 window.Auth = Auth;
