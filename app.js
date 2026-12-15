@@ -110,6 +110,7 @@ if (CLOUD && !S.subs.length) {
 let cloudT = 0;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (CLOUD) { clearTimeout(cloudT); cloudT = setTimeout(() => Auth.saveData(S), 1200); } };
 const acct = () => S.subs.find(s => s.id === S.cur) || null;
+if (CLOUD) save();   // make sure every real account has its workspace saved from day one
 
 /* ---------- navigation ---------- */
 /* GHL style: the agency view and each sub-account get their own menu */
