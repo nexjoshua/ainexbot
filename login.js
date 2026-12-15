@@ -26,7 +26,7 @@ if (Auth.live && Auth.recovering) {
   }, true);
   return;
 }
-Auth.social($('#social'), 'Continue with', m => { err.textContent = m; bot.set('sad', 1600); });
+if (Auth.social) Auth.social($('#social'), 'Continue with', m => { err.textContent = m; bot.set('sad', 1600); });
 if (/confirmed=1/.test(location.search)) { err.style.color = '#15803d'; err.textContent = 'Email confirmed! You can log in now.'; bot.set('happy', 2000); }
 
 /* already logged in? go straight to the dashboard */
