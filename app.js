@@ -558,7 +558,7 @@ document.addEventListener('click', e => {
   if (t.dataset.z) { if (t.dataset.z === 'fit') drawFlow.fit && drawFlow.fit(); else zoom(t.dataset.z === 'in' ? 1.2 : 1 / 1.2); }
   if (t.dataset.closepanel != null) showPanel('');
   if (t.id === 'testBtn') { if ((S.btab || 'build') !== 'build') { S.btab = 'build'; S.showTest = 1; route(); } else testPanel(); }
-  if (t.id === 'signOut') { Auth.signOut().then(() => location.href = 'login.html'); return; }
+  if (t.id === 'signOut') { t.disabled = true; t.textContent = 'Signing out…'; Auth.signOut().finally(() => location.replace('login.html')); return; }
   if (t.id === 'switchBtn') { swPop(); return; }
   if (t.dataset.agency != null) { S.cur = null; save(); location.hash = 'agency'; route(); return; }
   if (t.id === 'menuBtn') { $('#side').classList.toggle('open'); return; }
