@@ -20,7 +20,7 @@ section.sec.alt{background:var(--page)}
 .topnav nav a{text-decoration:none}.topnav nav a:hover{color:var(--ink)}
 .topnav .end{margin-left:auto;display:flex;gap:10px;align-items:center}
 .topnav .login{font-weight:600;text-decoration:none;padding:0 10px}
-@media(max-width:860px){.topnav nav{display:none}.topnav .login{display:none}}
+@media(max-width:860px){.topnav nav{display:none}}
 
 /* hero */
 .lp-hero{position:relative;overflow:hidden;background-color:#fff;background-image:radial-gradient(#e3e9f5 1px,transparent 1px);background-size:24px 24px}
@@ -343,18 +343,27 @@ body.auth{background:var(--page);min-height:100vh}
 .navopen .navtoggle span{background:transparent}
 .navopen .navtoggle span::before{transform:translateY(6px) rotate(45deg)}
 .navopen .navtoggle span::after{transform:translateY(-6px) rotate(-45deg)}
+/* desktop: Log in sits in the header; the copy inside the menu only shows on mobile */
+.topnav nav .navlogin{display:none}
 @media(max-width:1080px){
   .topnav nav{display:flex;position:fixed;left:0;right:0;top:68px;flex-direction:column;gap:0;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 18px 30px -16px rgba(19,35,92,.25);padding:8px 20px 18px;transform:translateY(-12px);opacity:0;visibility:hidden;transition:opacity .25s,transform .25s,visibility 0s linear .25s;max-height:calc(100vh - 68px);overflow:auto}
   .navopen .topnav nav{opacity:1;transform:none;visibility:visible;transition:opacity .25s,transform .25s}
   .topnav nav a{padding:14px 4px;border-bottom:1px solid var(--line);font-size:17px}
   .topnav nav a:last-child{border-bottom:0}
   .topnav nav a[aria-current=page]::after{display:none}
-  .topnav nav .navlogin{display:block}
+  .topnav nav .navlogin{display:none}   /* Log in is already in the header */
   .navtoggle{display:grid}
-  .topnav .login{display:none}
+  .topnav .login{padding:0 6px}   /* keep Log in visible in the mobile header */
 }
-.topnav nav .navlogin{display:none}
 @media(max-width:420px){.topnav .end .btn{padding:0 12px}.topnav .wrap{gap:12px}}
+.topnav .login{white-space:nowrap}
+.topnav nav .navcta{display:none}
+/* phones: header = logo + Log in + menu; the strategy-call button moves into the menu */
+@media(max-width:600px){
+  .topnav .end > .btn.cta{display:none}
+  .topnav .login{border:1px solid var(--line);border-radius:10px;height:40px;display:inline-flex;align-items:center;padding:0 14px}
+  .topnav nav .navcta{display:flex;justify-content:center;margin-top:12px;border-bottom:0;color:#fff}
+}
 
 /* =========================================================
    Page hero (inner pages)
