@@ -503,4 +503,10 @@ try {
   const ls = Object.keys(localStorage), signedIn = ls.some(k => /^sb-.*-auth-token$/.test(k)) || localStorage.getItem('ainexbot.session') || sessionStorage.getItem('ainexbot.session');
   if (signedIn) $$('a.login, a.navlogin').forEach(a => { a.textContent = 'Dashboard'; a.href = a.getAttribute('href').replace('login.html', 'app.html'); });
 } catch (e) {}
+
+/* phones: copy the header's strategy-call button into the menu */
+try {
+  const nav = $('#mainnav'), cta = $('.topnav .end > a.btn.cta');
+  if (nav && cta && !$('.navcta', nav)) { const c = cta.cloneNode(true); c.classList.add('navcta'); nav.appendChild(c); }
+} catch (e) {}
 })();
