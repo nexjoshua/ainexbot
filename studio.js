@@ -325,9 +325,9 @@ const offerLink = id => $('#offer') ? `#offer` : `${base}hire.html?svc=${id}#off
   }
   const mp = $('#mplans');
   if (mp) mp.innerHTML = A.PLANS.map(p => `<div class="card plan ${p.hot ? 'hot' : ''}">${p.hot ? '<span class="badge">Best value</span>' : ''}<h3>${p.name}</h3><span class="mute small">${p.blurb}</span>
-      <div class="price">${A.planPrice(p)}${p.monthly ? '<small>/mo</small>' : ''}</div><span class="mute small">${A.planUnit(p)}</span><ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>
+      <div class="price">${A.planPrice(p)}${p.monthly ? '<small>/mo</small>' : ''}</div><span class="mute small">${A.planUnit(p)}</span>${p.note ? `<span class="plan-note">${p.note(money)}</span>` : ''}<ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>
       ${p.proof ? `<p class="plan-proof">${p.proofCase ? `<a href="${base}work.html#${p.proofCase}">${esc(p.proof)}</a>` : esc(p.proof)}</p>` : ''}
-      <a class="btn block ${p.hot ? 'inv cta pulse' : p.id === 'free' ? 'cta' : 'sec'}" href="${base}signup.html${p.id === 'free' ? '' : '?plan=' + p.id}">${p.cta}</a>${p.hot ? `<small class="plan-hook">About ${money(p.monthly / 30)} a day</small>` : ''}</div>`).join('');
+      <a class="btn block ${p.hot ? 'inv cta pulse' : p.id === 'free' ? 'cta' : 'sec'}" href="${base}signup.html${p.id === 'free' ? '' : '?plan=' + p.id}">${p.cta}</a>${p.hot || p.hook ? `<small class="plan-hook">About ${money(p.monthly / 30)} a day</small>` : ''}</div>`).join('');
   const rp = $('#rplans');
   if (rp) rp.innerHTML = A.RETAINERS.map(p => `<div class="card plan ${p.hot ? 'hot' : ''}">${p.hot ? '<span class="badge">Most popular</span>' : ''}<h3>${p.name}</h3><span class="mute small">${p.blurb}</span>
       <div class="price">${p.price ? money(p.price) : 'Custom'}</div><span class="mute small">${p.price ? 'per month · negotiable' : 'quoted per agency'}</span><ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>${p.proof ? `<p class="plan-proof">${esc(p.proof)}</p>` : ''}
