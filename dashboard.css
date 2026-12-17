@@ -517,3 +517,12 @@ body:has(.convo) .fab{display:none}
 .lite-chk.ro{cursor:default;border-style:dashed;border-color:#98a2b3}
 .lite-ok-t{margin:12px 0 0;font-weight:600;color:var(--ok,#16a34a)}
 @media(max-width:560px){.lite-onb li{grid-template-columns:28px minmax(0,1fr)}.lite-onb .btn{grid-column:2;justify-self:start}}
+
+/* how to pay */
+.pay-way{border-top:1px solid var(--line,#e1e7f0);padding-top:12px;margin-top:12px}
+.pay-way h4{margin:0 0 4px;font-size:15px}
+.pay-qrs{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+.pay-qr{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border:1px solid var(--line,#e1e7f0);border-radius:12px;background:#fff;width:200px}
+.pay-qr img{width:176px;height:176px;image-rendering:pixelated}
+.pay-qr figcaption{display:flex;flex-direction:column;align-items:center;text-align:center}
+.pay-more summary{cursor:pointer;margin-top:12px;font-weight:600;color:var(--navy,#13235c)}
