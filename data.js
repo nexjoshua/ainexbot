@@ -25,12 +25,18 @@ window.AINEX.money = usd => {
   return 'A$' + n.toLocaleString('en-US');
 };
 
+/* Ainexbot Lite web app: the dashboard's booking page, requests and files talk to it (public URL, no secret) */
+window.AINEX.LITE_API = 'https://script.google.com/macros/s/AKfycbyVeRQPA_er2ATa6HB_AbSaCmZrlFsldA7af5aoPXon2rFDkscyGbADUPJONwao7-Q/exec';
+
 window.AINEX.PLANS = [
-  { id: 'free', name: 'Ainexbot Free', monthly: 0, setup: 0, unit: '14-day trial · no card needed', blurb: 'Try it before you pay',
-    feats: ['Missed-call text back set up on your business number, free for 14 days', 'A free audit of your website and how fast you reply to leads', 'Client portal, free forever: project tracker, files, requests and invoices'],
-    cta: 'Start the free trial' },
+  { id: 'free', name: 'Ainexbot Free', monthly: 0, setup: 0, unit: 'free forever · no card needed', blurb: 'Your own booking page, free forever',
+    feats: ['Your own online booking page, live in 3 minutes', 'Checks your Google Calendar, or we keep the bookings for you', 'Confirmation emails to you and your customer, and a reminder the day before', 'Up to 15 bookings a month', 'Your dashboard: bookings, requests, files and project tracker', 'Small “Booked with Ainexbot” badge'],
+    cta: 'Get my free booking page' },
+  { id: 'lite', name: 'Ainexbot Lite', monthly: 29, setup: 99, blurb: 'Bookings and emails, done for you',
+    feats: ['Everything in Free, with unlimited bookings and no badge', 'Reminders a day and an hour before, so fewer no-shows', 'An instant email reply to every website enquiry, with your booking link', 'Google review requests after each job, with one follow-up', 'Weekly report: bookings, leads and reviews', 'We set it up with you · runs on Google, no CRM to pay for · cancel any time'],
+    cta: 'Start Lite' },
   { id: 'pro', name: 'Ainexbot Pro', monthly: 79, setup: 199, blurb: 'Your follow-up on autopilot', hot: true,
-    feats: ['Everything in Free', 'Your leads, pipeline, inbox and online booking, set up in GoHighLevel', '3 automations we set up and keep running: speed-to-lead, missed-call text back, Google review requests', 'Weekly report: leads, bookings, reviews and website visits', 'Website uptime checks + 1 small change a month', 'Cancel any time'],
+    feats: ['Everything in Lite, run in GoHighLevel', 'Your leads, pipeline, inbox and online booking in one place', '3 automations we set up and keep running: speed-to-lead, missed-call text back, Google review requests', 'Weekly report: leads, bookings, reviews and website visits', 'Website uptime checks + 1 small change a month', 'Cancel any time'],
     proof: 'North City Roofing: 48 leads and 22 booked appointments in 30 days.', proofCase: 'ncr', cta: 'Start Pro' },
   { id: 'ai', name: 'Ainexbot Pro + AI', monthly: 249, setup: 299, blurb: 'An AI that follows up for you',
     feats: ['Everything in Pro', 'An AI agent by SMS or chat that books calls or collects the job details', 'AI weekly summary with your to-do list', 'Google and Meta ad results in plain English', '2 hours of changes a month', 'Priority WhatsApp support', 'Cancel any time'],
