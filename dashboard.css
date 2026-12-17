@@ -448,3 +448,51 @@ body:has(.convo) .fab{display:none}
 .cinfo .av.lg{background:var(--blue-soft);color:var(--blue)}
 .deal:hover{border-color:var(--blue-line)}
 .col.over{outline:2px dashed var(--blue)}
+
+.plans.plans4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+/* ---------- Ainexbot Lite pages: booking page, bookings, requests, files, project ---------- */
+.lite-load{display:flex;align-items:center;gap:10px;color:var(--mute)}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid #d4d4d8;border-top-color:var(--blue);animation:litespin .8s linear infinite;flex:none}
+@keyframes litespin{to{transform:rotate(360deg)}}
+.lite-cta{text-align:center;padding:36px 20px}.lite-cta .btn{margin-top:12px}
+.lite-live{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px;background:linear-gradient(135deg,#0a0a0a,#1e293b);color:#fff;border:0}
+.lite-live h2{font-size:24px;margin:10px 0 6px;color:#fff}
+.lite-live .tag.dark{background:#16a34a;border-color:#16a34a}
+.lite-url{display:inline-block;color:#bfdbfe;font-weight:600;word-break:break-all;margin-bottom:14px}
+.lite-acts{display:flex;gap:8px;flex-wrap:wrap}.lite-live .btn.sec{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25)}
+.lite-bot{width:104px;height:104px;flex:none;border-radius:50%;background:#fff;object-fit:contain;padding:6px;box-shadow:0 0 0 6px rgba(255,255,255,.08)}@media(max-width:640px){.lite-bot{display:none}}
+.lite-bar{height:8px;border-radius:8px;background:var(--soft);overflow:hidden;margin:8px 0 6px}.lite-bar i{display:block;height:100%;background:var(--blue);border-radius:8px}.lite-bar.big{height:10px;margin:14px 0}
+.lite-warn{margin-top:16px;border-color:#fcd34d;background:#fffbeb}.lite-warn ol{margin:10px 0 14px;padding-left:20px;line-height:1.9}.lite-warn .btn.sec{min-height:28px;padding:0 10px;margin-left:4px}
+.lite-ok{border-color:#86efac;background:#f0fdf4}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.lite-feats{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:7px;font-size:14px}.lite-feats .off{color:var(--mute)}
+.lite-code{width:100%;font:12px/1.5 ui-monospace,Menlo,monospace;padding:10px 12px;resize:none}
+.lite-wz{display:grid;gap:12px}.lite-wz label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.lite-step{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:14px;border-top:1px solid var(--line)}.lite-step span{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.lite-hours{display:grid;gap:8px}.lite-day{display:grid;grid-template-columns:150px minmax(0,170px) auto minmax(0,170px);gap:10px;align-items:center}
+.lite-day .chk{display:flex;align-items:center;gap:8px;font-weight:600}.lite-day .input{min-height:36px}
+@media(max-width:560px){.lite-day{grid-template-columns:1fr auto 1fr;gap:6px 8px;padding-bottom:8px;border-bottom:1px solid var(--line)}.lite-day .chk{grid-column:1/-1}}
+.lite-radio{display:flex!important;grid-template-columns:none;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;font-weight:500!important;cursor:pointer}
+.lite-radio:has(input:checked){border-color:var(--blue);background:var(--blue-soft)}.lite-radio input{margin-top:3px}
+.lite-wz input[type=color]{padding:4px;height:40px}
+.lite-err{color:#b42318;font-size:14px;min-height:1.2em;margin:0}
+.lite-h2{font-size:18px;margin:28px 0 12px}
+.lite-svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.lite-svc-i{display:grid;gap:6px;text-align:left;padding:16px;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,transform .15s}
+.lite-svc-i:hover{border-color:var(--blue);transform:translateY(-2px)}.lite-go{color:var(--blue);font-weight:600;font-size:13px;margin-top:4px}
+.lite-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.lite-tabs a{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink2);text-decoration:none;font-size:14px;font-weight:500}.lite-tabs a.on{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
+.lite-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.lite-gi{overflow:hidden;display:flex;flex-direction:column}
+.lite-gimg{display:block;aspect-ratio:16/10;background:var(--soft);overflow:hidden}.lite-gimg img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .4s}.lite-gi:hover .lite-gimg img{transform:scale(1.04)}
+.lite-gimg.noimg img{display:none}.lite-gimg.noimg::after{content:"Preview";display:grid;place-items:center;height:100%;color:var(--mute)}
+.lite-gb{display:grid;gap:6px;padding:14px}.lite-gb .btn{margin-top:6px}
+.lite-drop{display:grid;place-items:center;gap:8px;padding:40px 20px;text-align:center;border:2px dashed #d4d4d8;cursor:pointer;transition:border-color .15s,background .15s}
+.lite-drop.over,.lite-drop:hover{border-color:var(--blue);background:var(--blue-soft)}
+.lite-up{display:grid;gap:6px;margin-top:10px}.lite-up>div{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:8px;background:var(--page);font-size:14px}.lite-up>div span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lite-way{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}.lite-way>span:last-child{display:grid;gap:2px}.lite-way:hover{border-color:var(--blue)}
+.lite-ms{display:grid;gap:6px}.lite-ms>div{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--page);font-size:14px}
+.lite-ms i{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid #d4d4d8}.lite-ms .done i{background:#16a34a;border-color:#16a34a}
+.lite-ms .now{font-weight:700;background:var(--blue-soft)}.lite-ms .now i{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.18)}.lite-ms .next{color:var(--mute)}
