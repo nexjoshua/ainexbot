@@ -499,3 +499,21 @@ body:has(.convo) .fab{display:none}
 
 .plan-note{display:block;margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:var(--soft,#eef6fb);border:1px dashed var(--line,#cfdbe8);font-size:12.5px;line-height:1.4;font-weight:600;color:var(--navy,#13235c)}
 .plan.hot .plan-note{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
+
+/* setup checklist */
+.lite-onb-strip{display:flex;align-items:center;gap:18px;margin-top:16px;text-decoration:none;color:inherit;flex-wrap:wrap}
+.lite-onb-strip>div:first-child{display:flex;flex-direction:column;gap:2px;flex:1 1 240px}
+.lite-onb-strip .lite-bar{flex:1 1 200px;margin:0}
+.lite-onb-strip:hover{border-color:var(--navy,#13235c)}
+.lite-onb{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.lite-onb li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line,#e1e7f0)}
+.lite-onb li:first-child{border-top:0}
+.lite-onb li>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.lite-onb li b{font-weight:600;font-size:14px;line-height:1.35}
+.lite-onb li.done b{color:var(--mute,#667085);text-decoration:line-through}
+.lite-onb .btn{white-space:nowrap;padding:6px 10px;font-size:12.5px}
+.lite-chk{width:24px;height:24px;border-radius:7px;border:2px solid var(--navy,#13235c);background:#fff;color:#fff;font-weight:700;font-size:14px;line-height:1;display:inline-grid;place-items:center;cursor:pointer;padding:0;margin-top:1px}
+.lite-chk[aria-checked="true"],.lite-onb li.done .lite-chk{background:var(--ok,#16a34a);border-color:var(--ok,#16a34a)}
+.lite-chk.ro{cursor:default;border-style:dashed;border-color:#98a2b3}
+.lite-ok-t{margin:12px 0 0;font-weight:600;color:var(--ok,#16a34a)}
+@media(max-width:560px){.lite-onb li{grid-template-columns:28px minmax(0,1fr)}.lite-onb .btn{grid-column:2;justify-self:start}}
