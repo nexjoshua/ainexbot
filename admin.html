@@ -106,13 +106,21 @@ td select{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8
 .gtools .search{flex:1}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
 @media(max-width:640px){.atabs{margin-left:0}.atabs a{padding:6px 8px;font-size:13px}.top .pill{display:none}.top img{height:22px}#out{padding:0 10px}.drop{flex-wrap:wrap}.top{padding:0 14px;gap:8px}.top .upd,.top .hide-sm{display:none}.wrap{padding:20px 14px 50px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.search{min-width:0;flex:1 1 100%}.tools h2{flex:1 1 100%}}
+.kpis8{grid-template-columns:repeat(4,minmax(0,1fr))}
+.prow{display:grid;grid-template-columns:150px 1fr 30px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.pbar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;min-width:70px;display:inline-block;width:90px;vertical-align:middle;margin-right:6px}
+.pbar.big{width:auto;height:10px;display:block}.pbar i{display:block;height:100%;background:var(--navy);border-radius:99px}
+.req{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}.req .mute{grid-column:1}.req .badge{grid-row:1/3;grid-column:2;align-self:center}
+.badge.b-red{background:#fee2e2;color:#991b1b}
+@media(max-width:1100px){.kpis8{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.top{height:auto;flex-wrap:wrap;padding:10px 14px;row-gap:8px}.atabs{order:9;flex:1 1 100%;margin:0;display:flex;overflow-x:auto;white-space:nowrap;scrollbar-width:none}.atabs[hidden]{display:none}.prow{grid-template-columns:110px 1fr 24px}}
 </style>
 </head>
 <body>
 <header class="top">
   <a href="index.html" aria-label="Ainexbot home"><img src="assets/logo-white.svg" alt="Ainexbot"></a>
   <span class="pill">Admin</span>
-  <nav class="atabs" id="atabs" hidden><a href="#clients" data-tab="clients">Clients</a><a href="#guides" data-tab="guides">Guides</a></nav>
+  <nav class="atabs" id="atabs" hidden><a href="#overview" data-tab="overview">Overview</a><a href="#clients" data-tab="clients">Sign-ins</a><a href="#invoices" data-tab="invoices">Invoices</a><a href="#guides" data-tab="guides">Guides</a></nav>
   <span class="sp"></span>
   <span class="upd" id="upd"></span>
   <button class="btn dark" id="refresh" type="button" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span class="hide-sm">Refresh</span></button>
@@ -124,6 +132,7 @@ td select{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8
 
 <script src="config.js"></script>
 <script src="auth.js"></script>
+<script src="data.js"></script>
 <script>
 (() => {
 'use strict';
@@ -201,12 +210,13 @@ async function start() {
   }
   $('#refresh').hidden = false; $('#atabs').hidden = false;
   render();
-  setInterval(() => { if (tab() === 'clients') refresh(true); }, 60000);
+  setInterval(() => { if (tab() === 'clients' || tab() === 'overview') refresh(true); }, 120000);
 }
 
 async function refresh(quiet) {
   const b = $('#refresh'); b.disabled = true;
   if (tab() === 'guides') { await loadGuides(); render(); b.disabled = false; if (!quiet) toast('Updated'); return; }
+  if (tab() === 'overview' || tab() === 'invoices') { B.data = null; await loadBiz(true); b.disabled = false; if (!quiet) toast(B.err ? 'Couldn’t refresh: ' + B.err : 'Updated'); return; }
   try { await load(); render(); if (!quiet) toast('Updated'); }
   catch (e) { if (!quiet) toast('Couldn’t refresh: ' + e.message); }
   b.disabled = false;
@@ -299,15 +309,107 @@ function table() {
    <div class="tablewrap"><table><thead><tr><th>Client</th><th>Business</th><th>Phone</th><th>Plan</th><th>Signed up with</th><th>Joined</th><th>Last sign-in</th><th>Sign-ins</th><th>Status</th><th></th></tr></thead><tbody id="tbody">${body}</tbody></table></div></div>`;
 }
 
-const tab = () => (location.hash === '#guides' ? 'guides' : 'clients');
+const tab = () => { const h = location.hash.slice(1); return ['overview', 'clients', 'invoices', 'guides'].indexOf(h) > -1 ? h : 'overview'; };
 function render() {
   document.querySelectorAll('#atabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab()));
   if (tab() === 'guides') return renderGuides();
+  if (tab() === 'overview') return renderOverview();
+  if (tab() === 'invoices') return renderInvoices();
   renderClients();
+}
+
+/* =========================================================
+   BUSINESS — stats, invoices and requests from the Ainexbot Lite sheet
+   (Apps Script action adminStats; only admin emails get an answer)
+   ========================================================= */
+const B = { data: null, err: '', loading: false, f: 'open' };
+const usd = n => '$' + Math.round(+n || 0).toLocaleString('en-US');
+async function lite(action, data) {
+  const url = window.AINEX && window.AINEX.LITE_API; if (!url) throw new Error('Lite web app URL missing (data.js).');
+  const c = await Auth.client(); const { data: ses } = await c.auth.getSession();
+  if (!ses.session) throw new Error('Please sign in again.');
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: ses.session.access_token, data }) });
+  const j = await r.json().catch(() => ({ ok: false, error: 'Unexpected reply from Apps Script.' }));
+  if (!j.ok) throw new Error(j.error || 'Something went wrong.');
+  return j;
+}
+function sampleBiz() {
+  const inv = (n, b, e, plan, t, usdT, st, due, od) => ({ number: n, business: b, email: e, plan, total: t, total_usd: usdT, status: st, due, overdue: od, created: '15 Dec 2026', kind: 'new', notes: '' });
+  return { totals: { clients: 6, paidActive: 3, mrrUsd: 405, revenueMonthUsd: 1123, openInvoices: 2, openUsd: 528, overdue: 1, bookings30: 41, leads30: 63, openRequests: 3, byPlan: { 'Ainexbot Free': 3, 'Ainexbot Lite': 1, 'Ainexbot Pro': 1, 'Ainexbot Pro + AI': 1 } },
+    clients: [
+      { business: 'Northside Roofing', email: 'rudy@northside.com', plan: 'Ainexbot Pro + AI', paidUntil: '14 Jan 2027', mrrUsd: 297, onboarding: { done: 14, total: 20 }, bookings30: 18, leads30: 31, upcoming: 6, meta: true, files: 4, lastInvoice: { number: 'INV-2026-0003', status: 'paid', total: '$796' } },
+      { business: 'Coolbreeze Aircon', email: 'dean@coolbreeze.au', plan: 'Ainexbot Pro', paidUntil: '2 Jan 2027', mrrUsd: 79, onboarding: { done: 9, total: 14 }, bookings30: 12, leads30: 19, upcoming: 4, meta: false, files: 2, lastInvoice: { number: 'INV-2026-0002', status: 'paid', total: 'A$419' } },
+      { business: 'Hana Sushi Bar', email: 'hana@sushi.ph', plan: 'Ainexbot Lite', paidUntil: '', mrrUsd: 0, onboarding: { done: 3, total: 8 }, bookings30: 7, leads30: 9, upcoming: 2, meta: false, files: 1, lastInvoice: { number: 'INV-2026-0005', status: 'sent', total: '₱7,450', overdue: true } },
+      { business: 'Bright Smiles Dental', email: 'ops@brightsmiles.com', plan: 'Ainexbot Free', paidUntil: '', mrrUsd: 0, onboarding: null, bookings30: 4, leads30: 4, upcoming: 1, meta: false, files: 0, lastInvoice: null }],
+    invoices: [inv('INV-2026-0006', 'Bright Smiles Dental', 'ops@brightsmiles.com', 'Ainexbot Lite', '$128', 128, 'sent', '20 Dec 2026', false), inv('INV-2026-0005', 'Hana Sushi Bar', 'hana@sushi.ph', 'Ainexbot Lite', '₱7,450', 128, 'sent', '12 Dec 2026', true), inv('INV-2026-0003', 'Northside Roofing', 'rudy@northside.com', 'Ainexbot Pro + AI', '$796', 796, 'paid', '10 Dec 2026', false)],
+    requests: [{ created: '16 Dec 2026', email: 'hana@sushi.ph', type: 'Website', title: 'New menu page', status: 'New' }, { created: '15 Dec 2026', email: 'rudy@northside.com', type: 'Automation', title: 'Storm-season SMS blast', status: 'In progress' }] };
+}
+async function loadBiz(quiet) {
+  if (B.loading) return; B.loading = true; B.err = '';
+  try { B.data = SAMPLE ? sampleBiz() : await lite('adminStats'); } catch (e) { B.err = e.message; }
+  B.loading = false; if (['overview', 'invoices'].indexOf(tab()) > -1) render();
+}
+function bizGate() {
+  if (B.err) return `<div class="note"><b>Couldn’t load business stats.</b> ${esc(B.err)} ${/admins only/i.test(B.err) ? 'Add your email to <code>admin_emails</code> in the Settings tab of the Ainexbot Lite sheet.' : /unknown action/i.test(B.err) ? 'Paste the new Billing.gs and Api.gs in Apps Script, then Deploy → New version.' : ''}</div>`;
+  if (!B.data) { if (!B.loading) loadBiz(); return '<div class="card" style="padding:24px"><p class="mute" style="margin:0">Loading business stats…</p></div>'; }
+  return '';
+}
+function renderOverview() {
+  const g = bizGate(); const T = B.data && B.data.totals;
+  root.innerHTML = `<h1>Business overview</h1><p class="sub">Revenue, invoices and how every client is doing. From the Ainexbot Lite sheet.</p>
+    ${SAMPLE ? '<div class="note"><b>Sample data.</b> On ainexbot.com you’ll see your real numbers.</div>' : ''}${g}${T ? overviewBody() : ''}`;
+  $('#upd').textContent = 'Updated ' + new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+function overviewBody() {
+  const T = B.data.totals, C = B.data.clients || [];
+  const k = [['Monthly recurring', usd(T.mrrUsd), `${T.paidActive} paying client${T.paidActive === 1 ? '' : 's'} · USD`], ['Paid this month', usd(T.revenueMonthUsd), 'invoices marked paid'],
+    ['Open invoices', T.openInvoices, `${usd(T.openUsd)} waiting`], ['Overdue', T.overdue, T.overdue ? '<span style="color:var(--red)">reminder sent, follow up</span>' : 'all on time'],
+    ['Bookings (30 days)', T.bookings30, 'across all booking pages'], ['Leads (30 days)', T.leads30, 'website enquiries'], ['Booking pages', T.clients, 'clients in the sheet'], ['Open requests', T.openRequests, 'builds and questions']];
+  const plans = Object.entries(T.byPlan || {}).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...plans.map(p => p[1]));
+  const bar = (d, t) => `<div class="pbar"><i style="width:${Math.round(d / Math.max(1, t) * 100)}%"></i></div><small class="mute">${d}/${t}</small>`;
+  const invTag = i => !i ? '<span class="mute">—</span>' : i.status === 'paid' ? `<span class="badge b-ok">Paid · ${esc(i.total)}</span>` : i.status === 'void' ? '<span class="badge b-g">Cancelled</span>' : `<span class="badge ${i.overdue ? 'b-red' : 'b-wait'}">${i.overdue ? 'Overdue' : 'Waiting'} · ${esc(i.total)}</span>`;
+  return `<div class="kpis kpis8">${k.map(([a, b, c]) => `<div class="card kpi"><small>${a}</small><b>${b}</b><span>${c}</span></div>`).join('')}</div>
+   <div class="grid2"><div class="card" style="padding:20px"><h2 style="margin:0 0 12px;font-size:16px">Clients by plan</h2>${plans.map(([n, v]) => `<div class="prow"><span>${esc(n)}</span><div class="pbar big"><i style="width:${Math.round(v / max * 100)}%"></i></div><b>${v}</b></div>`).join('') || '<p class="mute">No clients yet.</p>'}</div>
+    <div class="card" style="padding:20px"><h2 style="margin:0 0 12px;font-size:16px">Latest requests</h2>${(B.data.requests || []).slice(0, 8).map(r => `<div class="req"><b>${esc(r.title || r.type)}</b><span class="mute small">${esc(r.email)} · ${esc(r.type)} · ${esc(r.created)}</span><span class="badge b-g">${esc(r.status || 'New')}</span></div>`).join('') || '<p class="mute">No requests yet.</p>'}</div></div>
+   <div class="card"><div class="tools"><h2>Client health <span class="mute" style="font-weight:500">(${C.length})</span></h2></div><div class="tablewrap"><table><thead><tr><th>Business</th><th>Plan</th><th>Paid until</th><th>Setup checklist</th><th>Bookings 30d</th><th>Leads 30d</th><th>Upcoming</th><th>Meta ads</th><th>Files</th><th>Last invoice</th></tr></thead><tbody>
+    ${C.length ? C.map(c => `<tr><td><div class="client"><span><b>${esc(c.business || '(no name)')}</b><small>${esc(c.email || '')}</small></span></div></td><td>${esc(c.plan || 'Ainexbot Free')}${c.mrrUsd ? `<br><small class="mute">${usd(c.mrrUsd)}/mo</small>` : ''}</td><td>${esc(c.paidUntil || '—')}</td>
+      <td>${c.onboarding ? bar(c.onboarding.done, c.onboarding.total) : '<span class="mute">—</span>'}</td><td>${c.bookings30}</td><td>${c.leads30}</td><td>${c.upcoming}</td><td>${c.meta ? '✓' : '<span class="mute">—</span>'}</td><td>${c.files}</td><td>${invTag(c.lastInvoice)}</td></tr>`).join('') : '<tr><td colspan="10" class="empty">No booking pages yet.</td></tr>'}
+   </tbody></table></div></div>`;
+}
+function renderInvoices() {
+  const g = bizGate(); const all = (B.data && B.data.invoices) || [];
+  const list = all.filter(i => B.f === 'all' || (B.f === 'open' ? i.status === 'sent' : B.f === 'overdue' ? i.overdue : i.status === B.f));
+  const tag = i => i.status === 'paid' ? '<span class="badge b-ok">Paid</span>' : i.status === 'void' ? '<span class="badge b-g">Cancelled</span>' : `<span class="badge ${i.overdue ? 'b-red' : 'b-wait'}">${i.overdue ? 'Overdue' : 'Waiting'}</span>`;
+  root.innerHTML = `<h1>Invoices</h1><p class="sub">Invoices are made and emailed automatically when a client picks a plan, and renewals go out 3 days before each month ends. When a payment screenshot arrives, click <b>Mark paid</b>: the plan switches on and the client gets a receipt.</p>
+    ${SAMPLE ? '<div class="note"><b>Sample data.</b></div>' : ''}${g}
+    ${B.data ? `<div class="card"><div class="tools"><h2>Invoices <span class="mute" style="font-weight:500">(${list.length})</span></h2>
+      <select class="f" id="finv" aria-label="Filter invoices">${[['open', 'Waiting for payment'], ['overdue', 'Overdue'], ['paid', 'Paid'], ['void', 'Cancelled'], ['all', 'All invoices']].map(([v, n]) => `<option value="${v}" ${B.f === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div class="tablewrap"><table><thead><tr><th>Invoice</th><th>Client</th><th>Plan</th><th>Total</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      ${list.length ? list.map(i => `<tr><td><b>${esc(i.number)}</b><br><small class="mute">${esc(i.created)} · ${esc(i.kind === 'renewal' ? 'Renewal' : 'New plan')}</small></td><td><div class="client"><span><b>${esc(i.business || '—')}</b><small>${esc(i.email)}</small></span></div></td><td>${esc(i.plan)}${i.notes ? `<br><small class="mute">${esc(i.notes)}</small>` : ''}</td>
+        <td><b>${esc(i.total)}</b>${i.currency !== 'USD' ? `<br><small class="mute">≈ ${usd(i.total_usd)}</small>` : ''}</td><td>${esc(i.status === 'paid' ? 'Paid ' + (i.paid_at || '') : i.due)}</td><td>${tag(i)}</td>
+        <td style="white-space:nowrap">${i.status === 'sent' ? `<button class="btn blue" type="button" data-inv="paid" data-num="${esc(i.number)}">Mark paid</button> <button class="btn" type="button" data-inv="resend" data-num="${esc(i.number)}">Resend</button> <button class="btn" type="button" data-inv="void" data-num="${esc(i.number)}">Cancel</button>` : ''}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">No invoices here.</td></tr>'}
+      </tbody></table></div></div>` : ''}`;
+}
+async function invAction(btn) {
+  const num = btn.dataset.num, act = btn.dataset.inv, inv = ((B.data && B.data.invoices) || []).find(i => i.number === num); if (!inv) return;
+  const q = { paid: `Mark ${num} as paid (${inv.total})? ${inv.kind === 'new' ? 'Their plan switches to ' + inv.plan + ' and' : ''} they get a receipt.`, resend: `Email ${num} to ${inv.email} again?`, void: `Cancel ${num}? It stays in the sheet as cancelled.` }[act];
+  if (!confirm(q)) return;
+  btn.disabled = true;
+  try {
+    if (SAMPLE) { if (act === 'paid') inv.status = 'paid'; if (act === 'void') inv.status = 'void'; render(); toast('Done (sample only)'); return; }
+    const r = await lite('adminInvoice', { number: num, do: act });
+    if (act === 'paid') {
+      const u = USERS.find(x => String(x.email).toLowerCase() === String(inv.email).toLowerCase());
+      if (u && u.plan !== inv.plan) { const s2 = await Auth.rpc('admin_set_plan', { target: u.id, new_plan: inv.plan }); if (s2.error) toast('Marked paid, but couldn’t set the plan: ' + s2.error); else u.plan = inv.plan; }
+      else if (!u) toast('Marked paid. No account found for ' + inv.email + ': set the plan in Sign-ins.');
+    }
+    toast({ paid: 'Marked paid. Receipt sent.', resend: 'Invoice re-sent.', void: 'Invoice cancelled.' }[act]);
+    B.data = null; await loadBiz(); render();
+  } catch (e) { toast('Couldn’t do that: ' + e.message); btn.disabled = false; }
 }
 function renderClients() {
   const focus = document.activeElement && document.activeElement.id === 'q' ? document.activeElement.selectionStart : null;
-  root.innerHTML = `<h1>Clients &amp; sign-ins</h1><p class="sub">Everyone who created an account, and who signed in recently.</p>
+  root.innerHTML = `<h1>Accounts &amp; sign-ins</h1><p class="sub">Everyone who created an account, and who signed in recently.</p>
    ${SAMPLE ? '<div class="note"><b>Sample data.</b> This preview uses made-up clients because real accounts aren’t switched on here. On ainexbot.com you’ll see your real users.</div>' : ''}
    ${kpis()}<div class="grid2">${chart()}${feed()}</div>${table()}`;
   $('#upd').textContent = 'Updated ' + new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
@@ -317,7 +419,8 @@ function renderClients() {
 root.addEventListener('input', e => { if (e.target.id === 'q') { st.q = e.target.value; render(); } });
 root.addEventListener('change', async e => {
   const t = e.target;
-  if (t.id === 'fplan') { st.plan = t.value; render(); }
+  if (t.id === 'finv') { B.f = t.value; render(); }
+  else if (t.id === 'fplan') { st.plan = t.value; render(); }
   else if (t.id === 'fstatus') { st.status = t.value; render(); }
   else if (t.id === 'fsort') { st.sort = t.value; render(); }
   else if (t.dataset.plan) {
@@ -332,6 +435,7 @@ root.addEventListener('change', async e => {
   }
 });
 root.addEventListener('click', e => {
+  const ib = e.target.closest('[data-inv]'); if (ib) { invAction(ib); return; }
   if (!e.target.closest('#csv')) return;
   const cols = ['name', 'email', 'biz', 'phone', 'plan', 'provider', 'created_at', 'last_sign_in_at', 'logins', 'confirmed'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
