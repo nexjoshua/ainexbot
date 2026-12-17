@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book online</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f3f6fa">
+<link rel="shortcut icon" href="favicon.ico?v=5">
+<style>
+  html, body { margin: 0; height: 100%; background: #f3f6fa; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .wait { position: fixed; inset: 0; display: grid; place-items: center; font: 500 15px/1.4 Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: #667085; }
+  .wait i { width: 28px; height: 28px; margin: 0 auto 12px; display: block; border-radius: 50%; border: 3px solid #d0d8e6; border-top-color: #13235c; animation: s .8s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="wait" id="wait"><div><i></i>Loading the booking page…</div></div>
+<script>
+  /* Ainexbot Lite booking page. It shows the Apps Script web app inside this page,
+     so customers see ainexbot.com and no Google banner. Every link parameter is passed on:
+     ?client=… (booking), ?a=cancel&t=… (cancel), ?a=review&t=… (review). */
+  var APP = 'https://script.google.com/macros/s/AKfycbyVeRQPA_er2ATa6HB_AbSaCmZrlFsldA7af5aoPXon2rFDkscyGbADUPJONwao7-Q/exec';
+  var f = document.createElement('iframe');
+  f.src = APP + location.search;
+  f.title = 'Book online';
+  f.setAttribute('allow', 'clipboard-write');
+  f.onload = function () { var w = document.getElementById('wait'); if (w) w.remove(); };
+  document.body.appendChild(f);
+</script>
+</body>
+</html>
