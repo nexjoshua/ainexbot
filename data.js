@@ -8,21 +8,47 @@
    ========================================================= */
 (() => {
 const site = window.AINEX.contact.site;
-/* ---------- currency: prices are stored in USD; visitors can switch to AUD ----------
-   rate: USD → AUD. Australian visitors (by time zone) see AUD first. */
-window.AINEX.CUR_RATE = 1.55;
+/* ---------- currency: prices are stored in USD and shown in the visitor's own currency ----------
+   The country comes from the visitor's time zone (Manila → PHP, Sydney → AUD …). Rates are
+   fetched once a day from a free rates feed; if that fails, the fixed rates below are used.
+   Converted prices are rounded to friendly numbers (A$122 → A$119, ₱1,682 → ₱1,700). */
+window.AINEX.CURS = {
+  USD: { sym: '$',   name: 'US dollars',          rate: 1 },
+  AUD: { sym: 'A$',  name: 'Australian dollars',  rate: 1.52, tz: /^Australia\// },
+  PHP: { sym: '₱',   name: 'Philippine pesos',    rate: 58,   tz: /^Asia\/Manila$/ },
+  NZD: { sym: 'NZ$', name: 'New Zealand dollars', rate: 1.72, tz: /^(Pacific\/(Auckland|Chatham)|NZ)$/ },
+  GBP: { sym: '£',   name: 'British pounds',      rate: 0.75, tz: /^Europe\/(London|Belfast|Guernsey|Isle_of_Man|Jersey)$/ },
+  EUR: { sym: '€',   name: 'Euros',               rate: 0.86, tz: /^Europe\/(Dublin|Paris|Berlin|Madrid|Rome|Amsterdam|Brussels|Vienna|Lisbon|Athens|Helsinki|Luxembourg|Malta|Monaco|Bratislava|Ljubljana|Tallinn|Riga|Vilnius|Zagreb|Nicosia)$|^Atlantic\/(Canary|Madeira)$/ },
+  CAD: { sym: 'C$',  name: 'Canadian dollars',    rate: 1.38, tz: /^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal|Moncton|Whitehorse|Yellowknife|Iqaluit|Glace_Bay|Goose_Bay|Swift_Current|Dawson_Creek)$/ }
+};
+(() => {   // today's rates, cached for 24 hours on this device
+  const K = 'ainexbot.rates', C = window.AINEX.CURS;
+  const use = r => Object.keys(C).forEach(k => { if (k !== 'USD' && r && +r[k] > 0) C[k].rate = +r[k]; });
+  let cached = null; try { cached = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
+  if (cached && cached.rates) use(cached.rates);
+  if (!cached || Date.now() - cached.t > 864e5) {
+    fetch('https://open.er-api.com/v6/latest/USD').then(r => r.json()).then(j => {
+      if (!j || !j.rates) return;
+      const pick = {}; Object.keys(C).forEach(k => { pick[k] = j.rates[k]; });
+      try { localStorage.setItem(K, JSON.stringify({ t: Date.now(), rates: pick })); } catch (e) {}
+      if (!cached) { use(pick); if (window.AINEX.onRates) window.AINEX.onRates(); }   // first visit: redraw with today's rate
+    }).catch(() => {});
+  }
+})();
 window.AINEX.cur = () => {
-  try { const c = localStorage.getItem('ainexbot.cur'); if (c === 'USD' || c === 'AUD') return c; } catch (e) {}
-  try { return /^Australia\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'AUD' : 'USD'; } catch (e) { return 'USD'; }
+  const C = window.AINEX.CURS;
+  try { const c = localStorage.getItem('ainexbot.cur'); if (C[c]) return c; } catch (e) {}
+  try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; for (const k in C) if (C[k].tz && C[k].tz.test(tz)) return k; } catch (e) {}
+  return 'USD';
 };
 window.AINEX.setCur = c => { try { localStorage.setItem('ainexbot.cur', c); } catch (e) {} };
-/* AUD amounts are rounded to friendly numbers (122 → 119, 2,325 → 2,350) */
 window.AINEX.money = usd => {
   usd = +usd || 0;
-  if (window.AINEX.cur() !== 'AUD') return '$' + Math.round(usd).toLocaleString('en-US');
-  const v = usd * window.AINEX.CUR_RATE;
-  const n = v === 0 ? 0 : v < 20 ? Math.round(v) : v < 1000 ? Math.round(v / 10) * 10 - 1 : Math.round(v / 50) * 50;
-  return 'A$' + n.toLocaleString('en-US');
+  const code = window.AINEX.cur(), c = window.AINEX.CURS[code] || window.AINEX.CURS.USD;
+  if (code === 'USD') return '$' + Math.round(usd).toLocaleString('en-US');
+  const v = usd * c.rate;
+  const n = v === 0 ? 0 : v < 20 ? Math.round(v) : v < 1000 ? Math.round(v / 10) * 10 - 1 : v < 20000 ? Math.round(v / 50) * 50 : Math.round(v / 500) * 500;
+  return c.sym + n.toLocaleString('en-US');
 };
 
 /* Ainexbot Lite web app: the dashboard's booking page, requests and files talk to it (public URL, no secret) */
