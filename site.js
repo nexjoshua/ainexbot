@@ -77,7 +77,7 @@ set('#cases', el => {
 set('#plans', el => el.innerHTML = PLANS.map(p => {
   const href = p.id === 'agency' ? wa('Hi Ainexbot! I’m interested in the Agency plan.') : `signup.html${p.id === 'free' ? '' : '?plan=' + p.id}`;
   return `<div class="card plan rv ${p.hot ? 'hot' : ''}">${p.hot ? '<span class="badge">Most popular</span>' : ''}<h3>${p.name}</h3><span class="mute small">${p.blurb}</span>
-  <div class="price">${p.price}</div><span class="mute small">${p.unit}</span><ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>
+  <div class="price">${window.AINEX.planPrice(p)}${p.monthly ? '<small>/mo</small>' : ''}</div><span class="mute small">${window.AINEX.planUnit(p)}</span><ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>${p.proof ? `<p class="plan-proof">${p.proof}</p>` : ''}
   <a class="btn block ${p.hot ? 'inv cta pulse' : p.id === 'free' ? 'cta' : 'sec'}" href="${href}" ${p.id === 'agency' ? 'target="_blank" rel="noopener"' : ''}>${p.cta}</a></div>`;
 }).join(''));
 
