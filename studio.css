@@ -727,3 +727,16 @@ a.tz.navy{color:#fff}
   .tm-arrow{display:none}
 }
 @media(prefers-reduced-motion:reduce){.tm-card,.ax-line i,.ax-dot,.ax-node .ax-c{transition:none}.tm-card .qw,.tm-word.in,.aw-msg{animation:none}}
+
+/* pricing: proof under each plan + USD/AUD switch */
+.plan-proof{margin:14px 0 16px;padding:10px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-size:13px;line-height:1.45;color:var(--ink2)}
+.plan-proof::before{content:"✓ Real result · ";font-weight:700;color:var(--navy)}
+.plan-proof a{color:inherit;text-decoration:none}
+.plan-proof a:hover{text-decoration:underline}
+.plan.hot .plan-proof{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#e3e9f5}
+.plan.hot .plan-proof::before{color:var(--sky)}
+.price small{font-size:.45em;font-weight:600;opacity:.7;margin-left:2px}
+.curswitch{display:flex;align-items:center;justify-content:center;gap:6px;margin:-24px auto 32px;font-size:13px;color:var(--mute)}
+.curswitch span{margin-right:4px}
+.curswitch button{font:inherit;font-size:13px;font-weight:700;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.curswitch button.on{background:var(--navy);border-color:var(--navy);color:#fff}
