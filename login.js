@@ -22,7 +22,7 @@ if (Auth.live && Auth.recovering) {
     const r = await Auth.setPassword(a);
     if (r.error) { er.textContent = r.error; bot.set('sad', 1600); return; }
     bot.set('happy').say('Saved! Opening your dashboard…', 0);
-    setTimeout(() => location.replace('app.html'), 900);
+    setTimeout(() => location.replace(Auth.next), 900);
   }, true);
   return;
 }
@@ -36,7 +36,7 @@ else if (already) {                                          // signed in: say s
   const f = $('#loginForm'), who = already.name || already.email || 'your account';
   f.innerHTML = `<h1 style="font-size:28px;text-align:center;margin-bottom:6px">You're signed in</h1>
     <p class="mute" style="text-align:center;margin:0 0 26px">Signed in as <b></b></p>
-    <a class="btn lg block cta" href="app.html">Open dashboard</a>
+    <a class="btn lg block cta" href="${Auth.next}">Open dashboard</a>
     <button class="btn lg block sec" id="outBtn" type="button" style="margin-top:12px">Sign out</button>`;
   f.querySelector('b').textContent = who;
   bot.set('happy').say('Welcome back!', 2500);
@@ -69,7 +69,7 @@ $('#loginForm').addEventListener('submit', async e => {
   try {
     const r = await Auth.signIn(email.value, pw.value, $('#remember').checked);
     if (r.error) { err.textContent = r.error; bot.set('sad', 1800).shake().say('Hmm, that didn’t match.'); }
-    else { bot.set('happy').say('Welcome back!', 0); setTimeout(() => location.href = 'app.html', 800); return; }
+    else { bot.set('happy').say('Welcome back!', 0); setTimeout(() => location.href = Auth.next, 800); return; }
   } catch (x) { err.textContent = x.message; bot.set('sad', 1800); }
   btn.disabled = false; btn.textContent = 'Log in';
 });
