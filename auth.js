@@ -165,6 +165,8 @@ const Auth = {
     const { data, error } = await c.rpc(fn, args || {});
     return error ? { error: error.message } : { data };
   },
+  /* the Supabase client, for the admin Guides tab (private file storage) */
+  async client() { return live ? sb() : null; },
   async isAdmin() {
     if (!live) return false;
     const s = await Auth.session();
