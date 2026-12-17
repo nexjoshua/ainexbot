@@ -25,7 +25,7 @@ $$('[data-wa]').forEach(a => { a.href = wa(a.dataset.wa || 'Hi Ainexbot!'); a.ta
 /* ---------- currency: Philippines (₱) or international ($) ---------- */
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 let CUR = 'usd'; // all prices are in US dollars (peso values in data.js are kept but not shown)
-const money = usd => '$' + Math.round(usd).toLocaleString('en-US');
+const money = usd => A.money(usd);   /* USD, or AUD when the visitor picks it (data.js) */
 const pick = (usd, php) => CUR === 'php' ? php : usd;
 const curSubs = [];
 const applyCur = () => {
@@ -310,7 +310,7 @@ $$('[data-tilt]').forEach(el => tilt(el, +el.dataset.tilt || 6));
 })();
 
 /* =========================================================
-   PRICING — one-time builds, Ainexbot plans, retainers (USD)
+   PRICING — one-time builds, Ainexbot plans, retainers (USD, or AUD by choice)
    Every price is negotiable: "Make an offer" fills the offer form.
    ========================================================= */
 const offerLink = id => $('#offer') ? `#offer` : `${base}hire.html?svc=${id}#offer`;
@@ -325,11 +325,12 @@ const offerLink = id => $('#offer') ? `#offer` : `${base}hire.html?svc=${id}#off
   }
   const mp = $('#mplans');
   if (mp) mp.innerHTML = A.PLANS.map(p => `<div class="card plan ${p.hot ? 'hot' : ''}">${p.hot ? '<span class="badge">Best value</span>' : ''}<h3>${p.name}</h3><span class="mute small">${p.blurb}</span>
-      <div class="price">${p.was ? `<s>${p.was}</s> ` : ''}${p.price}</div><span class="mute small">${p.unit}</span><ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>
-      <a class="btn block ${p.hot ? 'inv cta pulse' : p.id === 'free' ? 'cta' : 'sec'}" href="${base}signup.html${p.id === 'free' ? '' : '?plan=' + p.id}">${p.cta}</a>${p.hot ? '<small class="plan-hook">Less than $2 a day</small>' : ''}</div>`).join('');
+      <div class="price">${A.planPrice(p)}${p.monthly ? '<small>/mo</small>' : ''}</div><span class="mute small">${A.planUnit(p)}</span><ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>
+      ${p.proof ? `<p class="plan-proof">${p.proofCase ? `<a href="${base}work.html#${p.proofCase}">${esc(p.proof)}</a>` : esc(p.proof)}</p>` : ''}
+      <a class="btn block ${p.hot ? 'inv cta pulse' : p.id === 'free' ? 'cta' : 'sec'}" href="${base}signup.html${p.id === 'free' ? '' : '?plan=' + p.id}">${p.cta}</a>${p.hot ? `<small class="plan-hook">About ${money(p.monthly / 30)} a day</small>` : ''}</div>`).join('');
   const rp = $('#rplans');
   if (rp) rp.innerHTML = A.RETAINERS.map(p => `<div class="card plan ${p.hot ? 'hot' : ''}">${p.hot ? '<span class="badge">Most popular</span>' : ''}<h3>${p.name}</h3><span class="mute small">${p.blurb}</span>
-      <div class="price">${p.price ? money(p.price) : 'Custom'}</div><span class="mute small">${p.price ? 'per month · negotiable' : 'quoted per agency'}</span><ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>
+      <div class="price">${p.price ? money(p.price) : 'Custom'}</div><span class="mute small">${p.price ? 'per month · negotiable' : 'quoted per agency'}</span><ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>${p.proof ? `<p class="plan-proof">${esc(p.proof)}</p>` : ''}
       <a class="btn block ${p.hot ? 'inv cta' : 'sec'}" href="${wa(`Hi Joshua! I'd like to talk about the ${p.name} plan.`)}" target="_blank" rel="noopener">Talk to Joshua</a></div>`).join('');
 })();
 
@@ -394,7 +395,7 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
       v: `<div class="tv-h"><b>Today</b><span class="tv-pill">3 booked</span></div><ul class="tv-cal"><li><time>9:00</time><span>Site visit · Bayview<small>Booked by the AI agent</small></span></li><li><time>11:30</time><span>Quote call · Sam T.<small>Booked from the website</small></span></li><li><time>2:00</time><span>Inspection · Ana M.<small>Reminder sent ✓</small></span></li></ul>` },
     { k: 'report', t: 'Weekly report', plan: 'Pro', d: 'One page every Monday: leads, bookings, reviews, website visits and, on Pro + AI, what the AI recommends you do next.',
       v: `<div class="tv-h"><b>Last 7 days</b><span class="tv-pill">+18%</span></div><div class="tv-kpi"><span><b>24</b>Leads</span><span><b>11</b>Booked</span><span><b>5★</b>3 new reviews</span><span><b>1.9k</b>Site visits</span></div><div class="tv-spark">${[30, 42, 38, 55, 48, 66, 72].map(h => `<i style="height:${h}%"></i>`).join('')}</div><p class="tv-ai">✦ AI: reply faster on weekends. 4 leads waited over an hour.</p>` },
-    { k: 'bill', t: 'Invoices', plan: 'Free', d: 'Quotes, invoices and receipts in USD, with what’s paid and what’s due. No surprises.',
+    { k: 'bill', t: 'Invoices', plan: 'Free', d: 'Quotes, invoices and receipts in USD or AUD, with what’s paid and what’s due. No surprises.',
       v: `<div class="tv-h"><b>Billing</b><span class="tv-pill">All paid</span></div><ul class="tv-rq"><li><span>Deposit · 3D website</span><em class="done">Paid</em></li><li><span>Ainexbot Pro · Dec</span><em class="done">Paid</em></li><li><span>Final payment · on launch</span><em>Upcoming</em></li></ul>` }
   ];
   const tabs = $('#tourTabs'), view = $('#tourView'), txt = $('#tourTxt');
@@ -509,4 +510,14 @@ try {
   const nav = $('#mainnav'), cta = $('.topnav .end > a.btn.cta');
   if (nav && cta && !$('.navcta', nav)) { const c = cta.cloneNode(true); c.classList.add('navcta'); nav.appendChild(c); }
 } catch (e) {}
+})();
+
+/* ---------- USD / AUD switch on the pricing page (reloads so every price redraws) ---------- */
+(() => {
+  const sw = document.querySelector('.curswitch'); if (!sw || !window.AINEX.cur) return;
+  const cur = window.AINEX.cur();
+  sw.querySelectorAll('[data-cur]').forEach(b => {
+    const on = b.dataset.cur === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    b.addEventListener('click', () => { if (b.dataset.cur === window.AINEX.cur()) return; window.AINEX.setCur(b.dataset.cur); location.reload(); });
+  });
 })();
