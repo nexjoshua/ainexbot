@@ -441,13 +441,23 @@ V.work = () => `<section class="hero"><div><h1>Systems that answer, book and fol
 
 
 /* ---------- packages ---------- */
+/* ---------- how to pay: Wise worldwide, InstaPay QR (GCash or BPI) in the Philippines ---------- */
+function payBox() {
+  const ph = window.AINEX.cur() === 'PHP';
+  const qr = (src, t, sub) => `<figure class="pay-qr"><img src="${src}" alt="${esc(t)} InstaPay QR code" loading="lazy" width="200" height="200"><figcaption><b>${t}</b><span class="mute small">${sub}</span></figcaption></figure>`;
+  const phBlock = `<div class="pay-way"><h4>In the Philippines: scan to pay</h4><p class="small mute">Open GCash, Maya or your bank app, choose <b>Scan QR</b> or <b>InstaPay</b>, and scan either code. Pay the peso amount on your invoice, then send the receipt in <a href="#contact">Contact us</a> or WhatsApp.</p>
+      <div class="pay-qrs">${qr('assets/pay/gcash-instapay-qr.png', 'GCash', 'Joshua M. · InstaPay QR')}${qr('assets/pay/bpi-instapay-qr.png', 'BPI', 'Joshua Mendoza · InstaPay QR')}</div></div>`;
+  const wise = `<div class="pay-way"><h4>${ph ? 'From abroad' : 'Anywhere in the world'}: Wise</h4><p class="small mute">Your invoice has a Wise payment link. Pay by bank transfer in your own currency (AUD, USD, GBP, EUR, CAD, NZD and more) with no fee from us. Already on Wise? Send to <b>@joshuam4970</b>.</p></div>`;
+  return `<div class="card pad" style="margin-top:16px"><h3>How paying works</h3><p class="small" style="margin:6px 0 12px">Pick a plan and we email your invoice within 24 hours, in ${esc(window.AINEX.CURS[window.AINEX.cur()].name)}. Your plan switches on as soon as it’s paid. No card on file, cancel any time.</p>
+    ${ph ? phBlock + wise : wise + `<details class="pay-more"><summary class="small">Paying from the Philippines?</summary>${phBlock}</details>`}</div>`;
+}
 V.packages = () => `<div class="phead"><div><h1>Plan & billing</h1><p>You’re on <b>${esc(S.user.plan)}</b>. Free gives you a booking page for life. Lite removes the limits and adds reminders, review requests and lead replies for ${window.AINEX.money(29)} a month.</p></div></div>
   <div class="plans plans4">${PLANS.map(p => { const mine = S.user.plan === p.name; return `<div class="card plan ${p.hot ? 'hot' : ''}">${p.hot ? '<span class="badge">Most popular</span>' : ''}<h3>${p.name}</h3><span class="mute small">${p.blurb}</span>
     <div class="price">${window.AINEX.planPrice(p)}${p.monthly ? '<small>/mo</small>' : ''}</div><span class="mute small">${window.AINEX.planUnit(p)}</span>${p.note ? `<span class="plan-note">${p.note(window.AINEX.money)}</span>` : ''}<ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>
     ${mine ? `<span class="btn block sec" aria-disabled="true">Your plan</span>` : p.id === 'free' ? `<a class="btn block sec" href="#booking">Get my free page</a>` : `<button class="btn block ${p.hot ? 'inv' : 'sec'}" type="button" data-planreq="${esc(p.name)}">${p.cta}</button>`}</div>`; }).join('')}</div>
   <div id="planNote" style="margin-top:16px"></div>
-  <div class="card pad" style="margin-top:16px"><h3>How paying works</h3><p class="small" style="margin:6px 0 0">Pick a plan and we email you an invoice within 24 hours. Pay by bank transfer and your plan switches on as soon as it’s paid. No card on file, cancel any time.</p></div>
-  <p class="small mute" style="margin-top:16px">Prices in ${window.AINEX.cur()} and negotiable: message us. Tools a package needs, such as SMS credits or your own CRM plan, are billed to your account at cost.</p>`;
+  ${payBox()}
+  <p class="small mute" style="margin-top:16px">Prices in ${window.AINEX.CURS[window.AINEX.cur()].name} at today’s rate, and negotiable: message us. Tools a package needs, such as SMS credits or your own CRM plan, are billed to your account at cost.</p>`;
 
 /* ---------- contact ---------- */
 const NEEDS = ['Not sure yet', ...Object.values(FLOWS).map(f => f.name), 'A custom automation', 'A custom AI agent', 'Meta Ads reporting', ...PLANS.map(p => p.name + ' package')];
@@ -730,7 +740,7 @@ function planDialog(name) {
   const f = $('#dlgForm');
   f.innerHTML = `<div class="dl" style="text-align:left"><h2 style="font-size:20px">Switch to ${esc(name)}</h2></div><div class="dbody">
     <p><b>${p.monthly ? window.AINEX.money(p.monthly) + ' a month' : ''}</b>${p.setup ? ' + ' + window.AINEX.money(p.setup) + ' one-time setup' : ''}</p>
-    <ol class="small" style="padding-left:18px;line-height:1.7"><li>Click <b>Send me the invoice</b>.</li><li>We email your invoice within 24 hours. Pay by bank transfer.</li><li>As soon as it’s paid, your plan switches on and we set everything up with you.</li></ol><p class="lite-err" id="plErr"></p></div>
+    <ol class="small" style="padding-left:18px;line-height:1.7"><li>Click <b>Send me the invoice</b>.</li><li>We email your invoice within 24 hours, with a Wise payment link and bank details.</li><li>${window.AINEX.cur() === 'PHP' ? 'Scan our GCash or BPI InstaPay QR (in Plan & billing), or pay through Wise.' : 'Pay through Wise by bank transfer in your own currency. No fees from us.'}</li><li>As soon as it’s paid, your plan switches on and we set everything up with you.</li></ol><p class="lite-err" id="plErr"></p></div>
     <div class="dfoot" style="display:flex;gap:10px;justify-content:flex-end"><button class="btn sec" value="cancel" formnovalidate>Not now</button><button class="btn" value="ok" id="plGo">Send me the invoice</button></div>`;
   const d = $('#dlg'); d.returnValue = ''; d.onclose = null; d.showModal();
   f.onsubmit = async e => {
