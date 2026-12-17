@@ -320,6 +320,7 @@ function render() {
   const S = window.AdminStudio;
   if (S && tab() === 'present') return S.present(root, studioCtx());
   if (S && tab() === 'onboarding') return S.onboarding(root, studioCtx());
+  if (!S && (tab() === 'present' || tab() === 'onboarding')) { root.innerHTML = '<div class="card gate"><h1>One file missing</h1><p>Upload <code>admin-studio.js</code> and <code>admin-studio.css</code> to the main folder of the ainexbot repo on GitHub, wait a minute, then hard refresh (Cmd + Shift + R).</p><button class="btn blue" onclick="location.reload()">Refresh</button></div>'; return; }
   if (S) S.stop();
   if (tab() === 'guides') return renderGuides();
   if (tab() === 'overview') return renderOverview();
