@@ -8,20 +8,43 @@
    ========================================================= */
 (() => {
 const site = window.AINEX.contact.site;
+/* ---------- currency: prices are stored in USD; visitors can switch to AUD ----------
+   rate: USD → AUD. Australian visitors (by time zone) see AUD first. */
+window.AINEX.CUR_RATE = 1.55;
+window.AINEX.cur = () => {
+  try { const c = localStorage.getItem('ainexbot.cur'); if (c === 'USD' || c === 'AUD') return c; } catch (e) {}
+  try { return /^Australia\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'AUD' : 'USD'; } catch (e) { return 'USD'; }
+};
+window.AINEX.setCur = c => { try { localStorage.setItem('ainexbot.cur', c); } catch (e) {} };
+/* AUD amounts are rounded to friendly numbers (122 → 119, 2,325 → 2,350) */
+window.AINEX.money = usd => {
+  usd = +usd || 0;
+  if (window.AINEX.cur() !== 'AUD') return '$' + Math.round(usd).toLocaleString('en-US');
+  const v = usd * window.AINEX.CUR_RATE;
+  const n = v === 0 ? 0 : v < 20 ? Math.round(v) : v < 1000 ? Math.round(v / 10) * 10 - 1 : Math.round(v / 50) * 50;
+  return 'A$' + n.toLocaleString('en-US');
+};
+
 window.AINEX.PLANS = [
-  { id: 'free', name: 'Ainexbot Free', price: '$0', monthly: 0, unit: 'forever', blurb: 'Your client portal',
-    feats: ['Live project tracker with milestones', 'Files and deliverables in one place', 'Send requests and track them', 'Invoices and messages with Joshua'], cta: 'Start free' },
-  { id: 'pro', name: 'Ainexbot Pro', price: '$59', was: '$79', monthly: 59, unit: 'per month · founding price for the first 20 clients', blurb: 'Your business on autopilot', hot: true,
-    feats: ['Everything in Free', 'Leads, pipeline, inbox and online booking', '3 automations set up and kept running for you: speed-to-lead, missed-call text back, Google review requests', 'Weekly report: leads, bookings, reviews and website visits', 'Website uptime checks + 1 small change a month', 'No setup fee · cancel any time'], cta: 'Start Pro' },
-  { id: 'ai', name: 'Ainexbot Pro + AI', price: '$199', monthly: 199, unit: 'per month', blurb: 'An AI that books for you',
-    feats: ['Everything in Pro', 'AI booking agent by SMS or chat', 'AI weekly summary with your to-do list', 'Google and Meta ad results in plain English', '2 hours of changes a month', 'Priority WhatsApp support', 'No setup fee · cancel any time'], cta: 'Start Pro + AI' }
+  { id: 'free', name: 'Ainexbot Free', monthly: 0, setup: 0, unit: '14-day trial · no card needed', blurb: 'Try it before you pay',
+    feats: ['Missed-call text back set up on your business number, free for 14 days', 'A free audit of your website and how fast you reply to leads', 'Client portal, free forever: project tracker, files, requests and invoices'],
+    cta: 'Start the free trial' },
+  { id: 'pro', name: 'Ainexbot Pro', monthly: 79, setup: 199, blurb: 'Your follow-up on autopilot', hot: true,
+    feats: ['Everything in Free', 'Your leads, pipeline, inbox and online booking, set up in GoHighLevel', '3 automations we set up and keep running: speed-to-lead, missed-call text back, Google review requests', 'Weekly report: leads, bookings, reviews and website visits', 'Website uptime checks + 1 small change a month', 'Cancel any time'],
+    proof: 'North City Roofing: 48 leads and 22 booked appointments in 30 days.', proofCase: 'ncr', cta: 'Start Pro' },
+  { id: 'ai', name: 'Ainexbot Pro + AI', monthly: 249, setup: 299, blurb: 'An AI that follows up for you',
+    feats: ['Everything in Pro', 'An AI agent by SMS or chat that books calls or collects the job details', 'AI weekly summary with your to-do list', 'Google and Meta ad results in plain English', '2 hours of changes a month', 'Priority WhatsApp support', 'Cancel any time'],
+    proof: 'Shefer Air: every lead handed to the technician with the job details collected.', proofCase: 'shefer', cta: 'Start Pro + AI' }
 ];
+/* price line for a plan, in the visitor's currency */
+window.AINEX.planPrice = p => p.monthly ? window.AINEX.money(p.monthly) : 'Free';
+window.AINEX.planUnit = p => p.monthly ? `per month · ${window.AINEX.money(p.setup)} one-time setup` : p.unit;
 
 /* done-for-you monthly services (on the client's own tools) */
 window.AINEX.RETAINERS = [
-  { id: 'care', name: 'Care', price: 149, blurb: 'We run your platforms',
+  { id: 'care', name: 'Care', price: 149, blurb: 'We run your platforms', proof: 'Regas Media: pipeline fixes and sending domains across 17 sub-accounts.',
     feats: ['GoHighLevel, Zapier, Make and n8n managed', 'Up to 5 hours of fixes and changes', 'Broken automations fixed within 48 hours', 'Monthly report'] },
-  { id: 'growth', name: 'Growth', price: 349, blurb: 'Care, plus SEO and ads', hot: true,
+  { id: 'growth', name: 'Growth', price: 349, blurb: 'Care, plus SEO and ads', hot: true, proof: 'North City Roofing: from 0 to 5,620 Google impressions in three months.',
     feats: ['Everything in Care, up to 12 hours', 'Local SEO: Google Business Profile, on-page, 2 posts a month', 'Google or Meta ads managed (ad spend paid by you)', 'Monthly strategy call'] },
   { id: 'partner', name: 'Partner', price: 0, blurb: 'Agencies and white-label',
     feats: ['Dedicated monthly hours', 'White-label builds for your clients', 'Snapshots, funnels and AI agents', 'A direct line to Joshua'] }
@@ -268,3 +291,6 @@ window.AINEX.FUNNELS = [
   { id: 'advancedroofing', trade: 'Roofing', t: 'Advanced Roofing Victoria', where: 'Melbourne & regional VIC', region: 'VIC', url: 'https://advancedroofingvic.aussieroofquote.com/',
     h: 'Do we cover your property?', pts: ['Postcode check first', 'Colorbond new roofs & re-roofs', 'Free written quote'] },
 ];
+
+/* any element with data-usd="79" shows that price in the visitor's currency */
+document.querySelectorAll('[data-usd]').forEach(el => { el.textContent = (el.dataset.pre || '') + window.AINEX.money(el.dataset.usd) + (el.dataset.suf || ''); });
