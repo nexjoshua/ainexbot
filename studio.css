@@ -775,3 +775,5 @@ a.tz.navy{color:#fff}
 .plan-note{display:block;margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:var(--soft,#eef6fb);border:1px dashed var(--line,#cfdbe8);font-size:12.5px;line-height:1.4;font-weight:600;color:var(--navy,#13235c)}
 .plan.hot .plan-note{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
 .plan:not(.hot) .plan-hook{color:var(--navy,#13235c)}
+
+.curswitch .cursel{font:inherit;font-size:13px;font-weight:700;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 30px 7px 14px;cursor:pointer;max-width:100%}
