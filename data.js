@@ -8,8 +8,8 @@
    ========================================================= */
 (() => {
 const site = window.AINEX.contact.site;
-/* ---------- currency: prices are stored in USD and shown in the visitor's own currency ----------
-   The country comes from the visitor's time zone (Manila → PHP, Sydney → AUD …). Rates are
+/* ---------- currency: prices are stored and shown in USD; visitors can switch to their own currency ----------
+   Rates are
    fetched once a day from a free rates feed; if that fails, the fixed rates below are used.
    Converted prices are rounded to friendly numbers (A$122 → A$119, ₱1,682 → ₱1,700). */
 window.AINEX.CURS = {
@@ -38,9 +38,15 @@ window.AINEX.CURS = {
 window.AINEX.cur = () => {
   const C = window.AINEX.CURS;
   try { const c = localStorage.getItem('ainexbot.cur'); if (C[c]) return c; } catch (e) {}
+  return 'USD';   // US dollars by default; visitors can switch on the pricing page
+};
+/* the visitor's likely home currency (from the time zone), used to suggest a switch and to put the PH QR codes first */
+window.AINEX.homeCur = () => {
+  const C = window.AINEX.CURS;
   try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; for (const k in C) if (C[k].tz && C[k].tz.test(tz)) return k; } catch (e) {}
   return 'USD';
 };
+window.AINEX.inPH = () => window.AINEX.homeCur() === 'PHP' || window.AINEX.cur() === 'PHP';
 window.AINEX.setCur = c => { try { localStorage.setItem('ainexbot.cur', c); } catch (e) {} };
 window.AINEX.money = usd => {
   usd = +usd || 0;
