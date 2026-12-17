@@ -28,7 +28,7 @@ function render() {
   $('#st1').classList.toggle('on', step === 1); $('#st2').classList.toggle('on', step >= 2);
   $('#back').hidden = step !== 2;
   $('#next').textContent = ['', 'Next: choose your plan', 'Create my workspace', 'Go to my dashboard'][step];
-  if (step === 2) $('#plans').innerHTML = PLANS.map(p => `<label><input type="radio" name="plan" value="${esc(p.name)}" ${plan === p.name ? 'checked' : ''}><span><b>${esc(p.name)}</b><span>${esc(p.feats[0])}</span></span><span class="pr">${esc(p.price)}</span></label>`).join('');
+  if (step === 2) $('#plans').innerHTML = PLANS.map(p => `<label><input type="radio" name="plan" value="${esc(p.name)}" ${plan === p.name ? 'checked' : ''}><span><b>${esc(p.name)}</b><span>${esc(p.feats[0])}</span></span><span class="pr">${esc(window.AINEX.planPrice(p) + (p.monthly ? '/mo' : ''))}</span></label>`).join('');
 }
 $('#back').addEventListener('click', () => { step = 1; render(); });
 document.addEventListener('change', e => { if (e.target.name === 'plan') { plan = e.target.value; bot.set(plan === PLANS[0].name ? 'happy' : 'wow', 900); } });
