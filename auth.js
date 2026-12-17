@@ -54,6 +54,8 @@ const here = page => location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,
 
 const Auth = {
   live,
+  /* where to go after logging in: only pages on this list are allowed */
+  next: (new URLSearchParams(location.search).get('next') === 'admin.html') ? 'admin.html' : 'app.html',
   async signUp({ name, email, password, biz, phone, plan }) {
     email = String(email).trim().toLowerCase();
     if (live) {
@@ -140,7 +142,7 @@ const Auth = {
   providers: live ? (Array.isArray(cfg.oauth) ? cfg.oauth : ['google']).filter(p => SOCIAL[p]) : [],
   async oauth(provider) {
     const c = await sb();
-    const { error } = await c.auth.signInWithOAuth({ provider, options: { redirectTo: here('app.html') } });
+    const { error } = await c.auth.signInWithOAuth({ provider, options: { redirectTo: here(Auth.next) } });
     return error ? { error: friendly(error.message) } : { ok: true };
   },
   /* draws the buttons into an element; onError(message) shows problems */
@@ -155,6 +157,20 @@ const Auth = {
       catch (x) { b.disabled = false; b.querySelector('span').textContent = label + ' ' + SOCIAL[b.dataset.oauth].name; if (onError) onError(x.message); }
     });
     return true;
+  },
+  /* admin page: calls the protected functions from admin-setup.sql */
+  async rpc(fn, args) {
+    if (!live) return { error: 'Real accounts are not switched on (config.js).' };
+    const c = await sb();
+    const { data, error } = await c.rpc(fn, args || {});
+    return error ? { error: error.message } : { data };
+  },
+  async isAdmin() {
+    if (!live) return false;
+    const s = await Auth.session();
+    if (!s || s.demo) return false;
+    const r = await Auth.rpc('is_admin');
+    return r.data === true;
   },
   demo() { del(SESSION); put(SESSION, { email: 'demo@ainexbot', name: '', biz: '', plan: 'Ainexbot Free', demo: true }, sessionStorage); }   // demo lasts until the tab is closed
 };
