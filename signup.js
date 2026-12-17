@@ -44,14 +44,14 @@ $('#suForm').addEventListener('submit', async e => {
   if (step === 2) {
     const btn = $('#next'); btn.disabled = true; btn.textContent = 'Creating your workspace…';
     try {
-      const r = await Auth.signUp({ name: f.name.value.trim(), email: f.email.value, password: f.pw.value, biz: f.biz.value.trim(), phone: f.phone.value.trim(), plan });
+      const r = await Auth.signUp({ name: f.name.value.trim(), email: f.email.value, password: f.pw.value, biz: f.biz.value.trim(), phone: f.phone.value.trim(), plan: PLANS[0].name, wants: plan === PLANS[0].name ? '' : plan });   // everyone starts on Free; paid plans switch on after the invoice is paid
       btn.disabled = false;
       if (r.error) { err.textContent = r.error; bot.set('sad', 1800).shake(); step = 1; render(); return; }
       step = 3; render();
       const first = f.name.value.trim().split(' ')[0];
       $('#title').textContent = 'Welcome to Ainexbot!'; $('#lead').textContent = `Your workspace for ${f.biz.value.trim()} is ready.`;
       $('#doneTitle').textContent = `You’re in, ${first}!`;
-      $('#doneText').textContent = r.confirm ? 'Check your inbox to confirm your email, then log in.' : plan === PLANS[0].name ? 'Your free workspace is ready.' : `Message us on WhatsApp to start your ${plan} plan.`;
+      $('#doneText').textContent = r.confirm ? 'Check your inbox to confirm your email, then log in.' : plan === PLANS[0].name ? 'Your free workspace is ready.' : `Your free account is ready. Open Plan & billing in your dashboard to get your ${plan} invoice, or message us on WhatsApp.`;
       if (plan !== PLANS[0].name) { const w = $('#waBtn'); w.hidden = false; w.href = `https://wa.me/${contact.wa}?text=${encodeURIComponent(`Hi Ainexbot! I just signed up (${f.biz.value.trim()}) and I'd like to start the ${plan} plan.`)}`; }
       if (r.confirm) { $('#next').textContent = 'Go to log in'; step = 4; }
       bot.set('happy').say('Woohoo! Welcome aboard!', 0);
