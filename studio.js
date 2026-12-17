@@ -519,5 +519,61 @@ try {
   if (sel) {
     sel.innerHTML = Object.keys(C).map(k => `<option value="${k}" ${k === cur ? 'selected' : ''}>${k} ${C[k].sym} · ${C[k].name}</option>`).join('');
     sel.addEventListener('change', () => { window.AINEX.setCur(sel.value); location.reload(); });
+    const home = window.AINEX.homeCur ? window.AINEX.homeCur() : 'USD';
+    if (home !== cur && C[home]) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'curhint'; b.textContent = 'Show in ' + C[home].sym + ' ' + home;
+      b.addEventListener('click', () => { window.AINEX.setCur(home); location.reload(); }); sw.appendChild(b);
+    }
   }
+})();
+
+/* ---------- homepage: Ainexbot Pro demo (tabs play a short story; the mascot narrates) ---------- */
+(() => {
+  const feed = document.getElementById('pxFeed'); if (!feed) return;
+  const say = document.getElementById('pxSay'), bot = document.getElementById('pxBot');
+  const S = {
+    lead: { bot: 'phone', said: 'New lead! Replying before they call anyone else…', done: 'Booked in 4 minutes. You didn’t lift a finger.', steps: [
+      ['b', '📝', '8:02 PM', 'Sam filled in your quote form', 'Roof leak · Bayview · wants a quote this week'],
+      ['', '⚡', '8:02 PM · 40 seconds later', 'Ainexbot texted Sam back', '', 'Hi Sam, thanks for reaching out to North City Roofing! Pick a time for your free quote: ainexbot.com/book'],
+      ['g', '📅', '8:06 PM', 'Sam booked Tue 9:00 AM', 'Added to your calendar · reminder set for Monday'],
+      ['a', '📊', 'Pipeline', 'Moved to “Booked”', 'You see it in your inbox and app, ready for Tuesday'] ] },
+    missed: { bot: 'megaphone', said: 'You’re on a roof. I’ve got the phone.', done: 'Missed call saved. That’s a job you’d have lost.', steps: [
+      ['a', '📞', '11:14 AM', 'Missed call from (415) 555-0142', 'You were on a job'],
+      ['', '💬', '11:14 AM · instantly', 'Ainexbot texted them back', '', 'Sorry we missed your call! This is North City Roofing. How can we help? You can also book here: ainexbot.com/book'],
+      ['b', '↩️', '11:17 AM', 'They replied', '“Need a gutter repair, any time Thursday?”'],
+      ['g', '🔔', '11:17 AM', 'You got a notification', 'Reply from your phone when you’re down, the lead is waiting in your inbox'] ] },
+    review: { bot: 'thumbs', said: 'Job done? Let’s get you that 5-star review.', done: 'Another 5 stars on Google. More calls next month.', steps: [
+      ['g', '✅', 'Thursday 3:30 PM', 'Job marked won', 'Gutter repair · $640'],
+      ['', '⭐', 'Thursday 5:30 PM · 2 hours later', 'Ainexbot asked for a review', '', 'Thanks for choosing North City Roofing, Dana! Would you leave us a quick Google review? It really helps.'],
+      ['a', '🔁', 'Sunday', 'Friendly follow-up, only if needed', 'One reminder, never spam'],
+      ['b', '🏆', 'Sunday 10:02 AM', 'New 5-star review on Google', '“Fast, friendly and on time. Highly recommend!”'] ] }
+  };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timers = [], cur = 'lead';
+  const talk = t => { say.classList.add('swap'); setTimeout(() => { say.textContent = t; say.classList.remove('swap'); }, reduce ? 0 : 200); };
+  const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function play(k) {
+    cur = k; timers.forEach(clearTimeout); timers = [];
+    const s = S[k];
+    document.querySelectorAll('[data-px]').forEach(b => { const on = b.dataset.px === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    bot.src = 'assets/mascot/' + s.bot + '.webp'; talk(s.said);
+    feed.innerHTML = s.steps.map(([c, ic, t, h, sub, bub]) => `<li><span class="ic ${c}" aria-hidden="true">${ic}</span><div><span class="t">${esc(t)}</span><b>${esc(h)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}${bub ? `<span class="bub">${esc(bub)}</span>` : ''}</div></li>`).join('');
+    const items = [...feed.children];
+    if (reduce) { items.forEach(li => li.classList.add('in')); talk(s.done); return; }
+    items.forEach((li, i) => timers.push(setTimeout(() => li.classList.add('in'), 250 + i * 1100)));
+    timers.push(setTimeout(() => { talk(s.done); bot.src = 'assets/mascot/celebrate.webp'; }, 250 + items.length * 1100 + 300));
+  }
+  document.querySelectorAll('[data-px]').forEach(b => b.addEventListener('click', () => play(b.dataset.px)));
+  document.getElementById('pxReplay').addEventListener('click', () => play(cur));
+  // arrow keys between tabs
+  document.querySelector('.px-tabs').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const ks = Object.keys(S), i = ks.indexOf(cur), n = ks[(i + (e.key === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length];
+    play(n); document.querySelector(`[data-px="${n}"]`).focus();
+  });
+  // start when the section scrolls into view
+  let started = false;
+  const go = () => { if (!started) { started = true; play('lead'); } };
+  if ('IntersectionObserver' in window) new IntersectionObserver((es, o) => { if (es.some(x => x.isIntersecting)) { go(); o.disconnect(); } }, { threshold: .35 }).observe(feed);
+  else go();
 })();
