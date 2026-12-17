@@ -62,6 +62,8 @@ const IC = {
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'
 };
+IC.booking = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>';
+IC.bookings = IC.chart; IC.requests = '<path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 8.7l5.4-.8z"/>'; IC.files = IC.folder;
 
 /* ---------- data ---------- */
 const STAGES = ['New lead', 'Contacted', 'Booked', 'Won'];
@@ -115,9 +117,10 @@ if (CLOUD) save();   // make sure every real account has its workspace saved fro
 /* ---------- navigation ---------- */
 /* GHL style: the agency view and each sub-account get their own menu */
 const ACCT_ROUTES = ['dashboard', 'conversations', 'calendars', 'contacts', 'opportunities', 'reporting'];
-const NAV_AGENCY = [['§', 'Agency'], ['agency', 'Sub-accounts'], ['project', 'My project'], ['§', 'Tools'], ['automation', 'Automation', 0, 'Managed'], ['agents', 'AI Agents'], ['§', 'Ainexbot'], ['work', 'Our work'], ['packages', 'Packages'], ['contact', 'Contact us']];
-const NAV_ACCT = [['dashboard', 'Dashboard'], ['conversations', 'Conversations'], ['calendars', 'Calendars'], ['contacts', 'Contacts'], ['opportunities', 'Opportunities'], ['reporting', 'Reporting'], ['§', 'Automate'], ['automation', 'Automation', 0, 'Managed'], ['agents', 'AI Agents'], ['§', 'Account'], ['project', 'My project'], ['packages', 'Packages'], ['contact', 'Contact us']];
-const TITLES = { project: 'My project', agency: 'Sub-accounts', dashboard: 'Dashboard', conversations: 'Conversations', contacts: 'Contacts', opportunities: 'Opportunities', calendars: 'Calendars', reporting: 'Reporting', automation: 'Automation', agents: 'AI Agents', builder: 'Automation', work: 'Our work', packages: 'Packages', contact: 'Contact us' };
+const NAV_LITE = [['§', 'Your business'], ['booking', 'Booking page', 0, 'Free'], ['bookings', 'Bookings & leads'], ['§', 'Work with Ainexbot'], ['project', 'My project'], ['requests', 'Request a build'], ['files', 'Send files'], ['packages', 'Plan & billing'], ['contact', 'Contact us']];
+const NAV_AGENCY = [...NAV_LITE, ['§', 'Agency'], ['agency', 'Sub-accounts'], ['§', 'Tools'], ['automation', 'Automation', 0, 'Managed'], ['agents', 'AI Agents'], ['work', 'Our work']];
+const NAV_ACCT = [['dashboard', 'Dashboard'], ['conversations', 'Conversations'], ['calendars', 'Calendars'], ['contacts', 'Contacts'], ['opportunities', 'Opportunities'], ['reporting', 'Reporting'], ...NAV_LITE, ['§', 'Automate'], ['automation', 'Automation', 0, 'Managed'], ['agents', 'AI Agents'], ['work', 'Our work']];
+const TITLES = { booking: 'Booking page', bookings: 'Bookings & leads', requests: 'Request a build', files: 'Send files', project: 'My project', agency: 'Sub-accounts', dashboard: 'Dashboard', conversations: 'Conversations', contacts: 'Contacts', opportunities: 'Opportunities', calendars: 'Calendars', reporting: 'Reporting', automation: 'Automation', agents: 'AI Agents', builder: 'Automation', work: 'Our work', packages: 'Plan & billing', contact: 'Contact us' };
 const needsAcct = r => ACCT_ROUTES.includes(r);
 const SAMPLE_TXT = '<span class="sample">Sample data · anything you add is saved on this device</span>';
 const sampleTag = a => (a ? a.sample : S.subs.some(x => x.sample)) ? SAMPLE_TXT : '';
@@ -436,29 +439,13 @@ V.work = () => `<section class="hero"><div><h1>Systems that answer, book and fol
   <div class="cases">${CASES.map(c => window.AINEX.caseHTML(c, { app: true })).join('')}</div>`;
 
 
-/* ---------- my project (client portal: progress, requests, files, invoices) ---------- */
-V.project = () => {
-  const ms = [['Strategy call and plan', 1], ['Design approved', 1], ['Main pages built', 1], ['Automations connected', 2], ['Testing and launch', 0]];
-  const done = ms.filter(m => m[1] === 1).length, pct = Math.round((done + .5) / ms.length * 100);
-  const rq = [['Change the hero photo', 'Done'], ['Add a Spanish version', 'In progress'], ['New pricing section', 'Received']];
-  const st = { Done: 'background:#e4e4e7;color:#18181b', 'In progress': 'background:#f4f4f5;color:#3f3f46', Received: 'background:#f0f0f1;color:#71717a' };
-  return `<div class="phead"><div><h1>My project</h1><p>Where your build is, what's next and everything we've shared.</p></div><div class="acts"><a class="btn" href="#contact" data-pick="A change request">${I(IC.plus)}New request</a></div></div>
-  <span class="sample">Sample project · your real project appears here once we start</span>
-  <div class="card" style="padding:20px;margin:14px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:17px">Website + automation build</b><span class="tag dark">${pct}% done · launch Jan 20</span></div>
-    <div style="height:10px;border-radius:10px;background:var(--soft);margin:14px 0;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:linear-gradient(90deg,var(--primary),#52525b)"></i></div>
-    <div style="display:grid;gap:8px">${ms.map(([t, s]) => `<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:${s === 2 ? '#f4f4f5' : 'var(--page)'};font-weight:${s === 2 ? 700 : 500};color:${s === 0 ? 'var(--mute)' : 'var(--ink)'}"><span style="width:12px;height:12px;border-radius:50%;flex:none;${s === 1 ? 'background:#3f3f46' : s === 2 ? 'border:2px solid var(--primary);box-shadow:0 0 0 4px rgba(59,111,216,.2)' : 'border:2px solid #d4d4d8'}"></span>${t}${s === 2 ? ' · in progress' : ''}</div>`).join('')}</div></div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
-    <div class="card" style="padding:18px"><b>Requests</b><div style="display:grid;gap:8px;margin-top:10px">${rq.map(([t, s]) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:10px;background:var(--page);font-size:14px"><span>${t}</span><span style="font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;${st[s]}">${s}</span></div>`).join('')}</div></div>
-    <div class="card" style="padding:18px"><b>Files & logins</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${['Brand-kit.zip', 'Homepage-v3.pdf', 'Sitemap.pdf', 'Logins (secure)'].map(f => `<span style="font-size:13px;padding:6px 10px;border-radius:8px;border:1px dashed #d4d4d8">${f}</span>`).join('')}</div></div>
-    <div class="card" style="padding:18px"><b>Invoices</b><div style="display:grid;gap:8px;margin-top:10px">${[['Deposit (50%)', 'Paid'], ['Final payment', 'On launch']].map(([t, s]) => `<div style="display:flex;justify-content:space-between;padding:9px 12px;border-radius:10px;background:var(--page);font-size:14px"><span>${t}</span><b style="font-size:13px;color:${s === 'Paid' ? '#18181b' : 'var(--mute)'}">${s}</b></div>`).join('')}</div></div>
-  </div>`;
-};
-
 /* ---------- packages ---------- */
-V.packages = () => `<div class="phead"><div><h1>Your plan</h1><p>Free shows your project. Pro adds your leads, bookings, weekly report and 3 automations we run for you, for ${window.AINEX.money(79)} a month.</p></div></div>
-  <div class="plans plans3">${PLANS.map(p => { const mine = S.user.plan === p.name; return `<div class="card plan ${p.hot ? 'hot' : ''}">${p.hot ? '<span class="badge">Most popular</span>' : ''}<h3>${p.name}</h3><span class="mute small">${p.blurb}</span>
+V.packages = () => `<div class="phead"><div><h1>Plan & billing</h1><p>You’re on <b>${esc(S.user.plan)}</b>. Free gives you a booking page for life. Lite removes the limits and adds reminders, review requests and lead replies for ${window.AINEX.money(29)} a month.</p></div></div>
+  <div class="plans plans4">${PLANS.map(p => { const mine = S.user.plan === p.name; return `<div class="card plan ${p.hot ? 'hot' : ''}">${p.hot ? '<span class="badge">Most popular</span>' : ''}<h3>${p.name}</h3><span class="mute small">${p.blurb}</span>
     <div class="price">${window.AINEX.planPrice(p)}${p.monthly ? '<small>/mo</small>' : ''}</div><span class="mute small">${window.AINEX.planUnit(p)}</span><ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>
-    ${mine ? `<span class="btn block sec" aria-disabled="true">Your plan</span>` : `<a class="btn block ${p.hot ? 'inv' : 'sec'}" href="#contact" data-pick="${p.name} package">${p.id === 'free' ? 'Switch to Free' : p.cta}</a>`}</div>`; }).join('')}</div>
+    ${mine ? `<span class="btn block sec" aria-disabled="true">Your plan</span>` : p.id === 'free' ? `<a class="btn block sec" href="#booking">Get my free page</a>` : `<button class="btn block ${p.hot ? 'inv' : 'sec'}" type="button" data-planreq="${esc(p.name)}">${p.cta}</button>`}</div>`; }).join('')}</div>
+  <div id="planNote" style="margin-top:16px"></div>
+  <div class="card pad" style="margin-top:16px"><h3>How paying works</h3><p class="small" style="margin:6px 0 0">Pick a plan and we email you an invoice within 24 hours. Pay by bank transfer and your plan switches on as soon as it’s paid. No card on file, cancel any time.</p></div>
   <p class="small mute" style="margin-top:16px">Prices in ${window.AINEX.cur()} and negotiable: message us. Tools a package needs, such as SMS credits or your own CRM plan, are billed to your account at cost.</p>`;
 
 /* ---------- contact ---------- */
@@ -476,11 +463,250 @@ V.contact = () => `<div class="phead"><div><h1>Contact us</h1><p>Tell us about y
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn lg cta pulse" type="submit">Send on WhatsApp <span class="arr" aria-hidden="true">→</span></button><button class="btn sec lg" type="button" id="copyMsg">Copy message</button></div>
     <div id="out"></div></form></div>`;
 
+const AFTER = {};
+/* =========================================================
+   AINEXBOT LITE in the dashboard: booking page, bookings & leads,
+   request a build, send files, project tracker, plan requests.
+   Talks to the Ainexbot Lite Apps Script (window.AINEX.LITE_API),
+   signed with the user's Supabase session.
+   ========================================================= */
+const LITE = window.AINEX.LITE_API;
+const L = { me: null, stats: null, proj: null };
+async function liteApi(action, data) {
+  if (!CLOUD || !LITE) throw new Error('Create a free account to use this.');
+  const c = await Auth.client(); const { data: ses } = await c.auth.getSession();
+  if (!ses.session) { location.replace('login.html'); throw new Error('Please sign in again.'); }
+  let r;
+  try { r = await fetch(LITE, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: ses.session.access_token, data }) }); }
+  catch (e) { throw new Error('Can’t reach Ainexbot right now. Check your connection and try again.'); }
+  const j = await r.json().catch(() => ({ ok: false, error: 'Unexpected reply. Please try again.' }));
+  if (!j.ok) throw new Error(j.error || 'Something went wrong.');
+  return j;
+}
+const isFreePlan = () => /free/i.test((L.me && L.me.account.plan) || S.user.plan);
+const loading = t => `<div class="card pad lite-load"><span class="spin"></span>${esc(t || 'Loading…')}</div>`;
+const failBox = (e, retry) => `<div class="card pad"><b>Couldn’t load this.</b><p class="mute">${esc(e.message)}</p>${retry ? `<button class="btn sec" type="button" data-retry="${retry}">Try again</button>` : ''}</div>`;
+const demoBox = what => `<div class="card pad lite-cta"><h3>${what}</h3><p class="mute">This works with a real Ainexbot account. It’s free.</p><a class="btn" href="signup.html">Create my free account</a></div>`;
+const copyBtn = (txt, label) => `<button class="btn sec" type="button" data-copy="${esc(txt)}">${label || 'Copy'}</button>`;
+const when = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); };
+const day = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+
+/* ---------- features per plan (shown as on / locked) ---------- */
+const LITE_FEATS = [
+  ['Booking page that checks your calendar', 1], ['Confirmation emails to you and your customer', 1], ['Reminder the day before', 1], ['Cancel link in every email', 1],
+  ['Reminder an hour before', 0], ['Unlimited bookings, no Ainexbot badge', 0], ['Google review requests after each job', 0], ['Instant reply to website enquiries', 0], ['Weekly report email', 0]
+];
+
+/* ---------- booking page ---------- */
+V.booking = () => `<div class="phead"><div><h1>Booking page</h1><p>Your own online booking page. Customers pick a time, you get the booking in your calendar and inbox.</p></div></div><div id="bk">${CLOUD ? loading('Loading your booking page…') : demoBox('Get your free booking page')}</div>`;
+AFTER.booking = async () => {
+  if (!CLOUD) return;
+  S.seenBooking = 1; save();
+  try { L.me = await liteApi('me'); } catch (e) { $('#bk').innerHTML = failBox(e, 'booking'); return; }
+  $('#bk').innerHTML = L.me.client ? bookingHome() : wizard(null);
+  if (!L.me.client) wireWizard();
+};
+function bookingHome() {
+  const m = L.me, c = m.client, free = isFreePlan(), u = m.usage || {};
+  const pct = u.limit ? Math.min(100, Math.round(u.month / u.limit * 100)) : 0;
+  const share = encodeURIComponent('Book a time with ' + c.business + ': ' + m.bookingUrl);
+  return `<div class="card lite-live"><div><span class="tag dark">${c.active ? 'Live' : 'Paused'}</span><h2>Your booking page is live</h2>
+      <a class="lite-url" href="${esc(m.bookingUrl)}" target="_blank" rel="noopener">${esc(m.bookingUrl.replace(/^https?:\/\//, ''))}</a>
+      <div class="lite-acts">${copyBtn(m.bookingUrl, 'Copy link')}<a class="btn sec" href="${esc(m.bookingUrl)}" target="_blank" rel="noopener">Open</a><a class="btn sec" href="https://wa.me/?text=${share}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn sec" type="button" data-edit-booking>Edit settings</button></div></div>
+      <img src="${MASCOT}" alt="" class="lite-bot"></div>
+    <div class="kpis" style="margin-top:16px">
+      <div class="card kpi"><span class="lab">${I(IC.packages)}Plan</span><b style="font-size:22px">${esc(m.account.plan)}</b><span class="ch">${free ? '<a href="#packages">Upgrade for unlimited bookings</a>' : 'Thank you for being a client'}</span></div>
+      <div class="card kpi"><span class="lab">${I(IC.calendars)}Bookings this month</span><b>${u.month || 0}${u.limit ? `<small class="mute" style="font-size:16px"> / ${u.limit}</small>` : ''}</b>${u.limit ? `<div class="lite-bar"><i style="width:${pct}%"></i></div><span class="ch">${u.month >= u.limit ? 'Limit reached: your page is paused until next month.' : (u.limit - u.month) + ' free bookings left this month'}</span>` : '<span class="ch">No monthly limit</span>'}</div>
+      <div class="card kpi"><span class="lab">${I(IC.calendars)}Calendar</span><b style="font-size:20px" id="calState">${c.calendar_mode === 'ainexbot' ? 'Ainexbot calendar' : 'Checking…'}</b><span class="ch">${c.calendar_mode === 'ainexbot' ? 'Bookings show here and in your emails' : esc(c.calendar_id)}</span></div>
+    </div>
+    <div id="calHelp"></div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card pad"><h3>What’s switched on</h3><ul class="lite-feats">${LITE_FEATS.map(([t, inFree]) => { const on = inFree || !free; return `<li class="${on ? 'on' : 'off'}">${on ? '✓' : '🔒'} ${t}</li>`; }).join('')}</ul>${free ? `<a class="btn" href="#packages" style="margin-top:12px">Unlock everything with Lite</a>` : ''}</div>
+      <div class="card pad"><h3>Put it on your website</h3><p class="mute small">Paste this into an HTML or Embed block in WordPress, Wix, Squarespace, Shopify or GoHighLevel. The booking form then sits right on your site.</p>
+        <textarea class="input lite-code" readonly rows="4">${esc(m.embed)}</textarea><div style="margin-top:10px">${copyBtn(m.embed, 'Copy code')}</div>
+        <p class="mute small" style="margin-top:14px">Also add your link to your <b>Google Business Profile</b> (Bookings → Online booking), your Facebook and Instagram bio, and your email signature.</p></div>
+    </div>`;
+}
+async function checkCal() {
+  const st = $('#calState'), help = $('#calHelp'); if (!st || !L.me || !L.me.client || L.me.client.calendar_mode === 'ainexbot') return;
+  try { const r = await liteApi('checkCalendar'); st.textContent = r.calendar ? 'Connected' : 'Not connected yet';
+    help.innerHTML = r.calendar ? '' : `<div class="card pad lite-warn"><b>One step left: share your Google Calendar with Ainexbot</b><ol><li>Open <a href="https://calendar.google.com/calendar/u/0/r/settings" target="_blank" rel="noopener">Google Calendar settings</a> on a computer.</li><li>On the left, click your calendar, then <b>Share with specific people → Add people</b>.</li><li>Add <b>${esc(r.robot)}</b> ${copyBtn(r.robot, 'Copy')} and pick <b>Make changes to events</b>. Click Send.</li></ol><button class="btn" type="button" data-checkcal>I’ve shared it, check again</button></div>`;
+  } catch (e) { st.textContent = 'Couldn’t check'; }
+}
+
+/* setup wizard (first time and "Edit settings") */
+const DAYS7 = [['Mon', 'Monday'], ['Tue', 'Tuesday'], ['Wed', 'Wednesday'], ['Thu', 'Thursday'], ['Fri', 'Friday'], ['Sat', 'Saturday'], ['Sun', 'Sunday']];
+function hoursToRows(txt) {
+  const out = {}; const order = DAYS7.map(d => d[0]);
+  String(txt || 'Mon-Fri 08:00-17:00').split(/[,;\n]+/).forEach(part => {
+    const m = part.trim().match(/^([A-Za-z]{3})(?:\s*-\s*([A-Za-z]{3}))?\s+(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/); if (!m) return;
+    const cap = s => s[0].toUpperCase() + s.slice(1, 3).toLowerCase(); let a = order.indexOf(cap(m[1])), b = m[2] ? order.indexOf(cap(m[2])) : a;
+    if (a < 0 || b < 0) return; for (let i = a; ; i = (i + 1) % 7) { out[order[i]] = [m[3].padStart(5, '0'), m[4].padStart(5, '0')]; if (i === b) break; }
+  });
+  return out;
+}
+function wizard(c) {
+  const v = c || {}, hrs = hoursToRows(v.hours), tzs = (Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : ['Australia/Sydney', 'Australia/Melbourne', 'Australia/Brisbane', 'Australia/Perth', 'Asia/Manila', 'America/New_York', 'America/Los_Angeles', 'Europe/London']);
+  const tz = v.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Australia/Sydney';
+  const sel = (n, opts, cur, fmt) => `<select class="input" name="${n}">${opts.map(o => `<option value="${o}" ${String(o) === String(cur) ? 'selected' : ''}>${fmt ? fmt(o) : o}</option>`).join('')}</select>`;
+  const mins = o => o < 60 ? o + ' min' : (o / 60) + (o === 60 ? ' hour' : ' hours');
+  return `<form class="card pad f lite-wz" id="wz">${c ? '<h3>Edit your booking page</h3>' : `<div class="say" style="padding:0 0 6px"><img src="${MASCOT}" alt=""><div><h3>Let’s set up your free booking page</h3><p class="mute" style="margin:4px 0 0">Takes about 3 minutes. You can change anything later.</p></div></div>`}
+    <div class="lite-step"><span>1</span><b>Your business</b></div>
+    <label>Business name<input class="input" name="business" required maxlength="80" value="${esc(v.business || SESSION.biz || '')}"></label>
+    <div class="grid2"><label>Phone (shown if a customer needs to call)<input class="input" name="phone" type="tel" value="${esc(v.phone || '')}"></label><label>Address (optional)<input class="input" name="address" value="${esc(v.address || '')}"></label></div>
+    <label>Services customers can pick (separate with commas)<input class="input" name="services" value="${esc(v.services || 'Free quote, Service call')}"></label>
+    <div class="lite-step"><span>2</span><b>When can people book?</b></div>
+    <label>Time zone${sel('timezone', tzs, tz)}</label>
+    <div class="lite-hours">${DAYS7.map(([k, n]) => { const h = hrs[k]; return `<div class="lite-day"><label class="chk"><input type="checkbox" name="d_${k}" ${h ? 'checked' : ''}> ${n}</label><input class="input" type="time" name="f_${k}" value="${h ? h[0] : '08:00'}"><span class="mute">to</span><input class="input" type="time" name="t_${k}" value="${h ? h[1] : '17:00'}"></div>`; }).join('')}</div>
+    <div class="grid4"><label>Appointment length${sel('slot_minutes', [15, 30, 45, 60, 90, 120], v.slot_minutes || 60, mins)}</label><label>Gap between bookings${sel('buffer_minutes', [0, 5, 10, 15, 30, 60], v.buffer_minutes != null && v.buffer_minutes !== '' ? v.buffer_minutes : 15, o => o ? mins(o) : 'No gap')}</label>
+      <label>Book how far ahead${sel('days_ahead', [7, 14, 30, 60], v.days_ahead || 14, o => o + ' days')}</label><label>Minimum notice${sel('min_notice_hours', [0, 2, 12, 24, 48], v.min_notice_hours != null && v.min_notice_hours !== '' ? v.min_notice_hours : 12, o => o ? o + ' hours' : 'None')}</label></div>
+    <div class="lite-step"><span>3</span><b>Where should bookings go?</b></div>
+    <label class="lite-radio"><input type="radio" name="calendar_mode" value="google" ${v.calendar_mode !== 'ainexbot' ? 'checked' : ''}><span><b>My Google Calendar</b> (recommended)<br><span class="mute small">Busy times are blocked automatically and new bookings appear in your calendar.</span></span></label>
+    <label class="cal-email">Your Google Calendar email<input class="input" name="calendar_id" type="email" value="${esc(v.calendar_id && v.calendar_mode !== 'ainexbot' ? v.calendar_id : S.user.email || '')}" placeholder="you@gmail.com"></label>
+    <label class="lite-radio"><input type="radio" name="calendar_mode" value="ainexbot" ${v.calendar_mode === 'ainexbot' ? 'checked' : ''}><span><b>I don’t use Google Calendar</b><br><span class="mute small">We keep your bookings for you. You see them here and get every booking by email.</span></span></label>
+    <div class="lite-step"><span>4</span><b>Make it yours</b></div>
+    <div class="grid2"><label>Brand colour<input class="input" name="brand_color" type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(v.brand_color || '') ? v.brand_color : '#13235c')}"></label><label>Logo link (optional, https://…)<input class="input" name="logo_url" type="url" value="${esc(v.logo_url || '')}" placeholder="https://…/logo.png"></label></div>
+    <div class="grid2"><label>Email for new bookings<input class="input" name="owner_email" type="email" value="${esc(v.owner_email || S.user.email || '')}"></label><label><span>Google review link ${isFreePlan() ? '<span class="tag">Lite</span>' : ''}</span><input class="input" name="review_link" type="url" value="${esc(v.review_link || '')}" placeholder="https://g.page/r/…/review"></label></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button class="btn lg" type="submit">${c ? 'Save changes' : 'Create my booking page'}</button>${c ? '<button class="btn sec lg" type="button" data-retry="booking">Cancel</button>' : ''}</div>
+    <p class="lite-err" id="wzErr" role="alert"></p></form>`;
+}
+function wireWizard() {
+  const f = $('#wz'); if (!f) return;
+  const sync = () => { const g = f.querySelector('input[name=calendar_mode]:checked').value === 'google'; f.querySelector('.cal-email').style.display = g ? '' : 'none'; };
+  f.addEventListener('change', sync); sync();
+  f.onsubmit = async e => {
+    e.preventDefault(); const fd = new FormData(f), err = $('#wzErr'), btn = f.querySelector('[type=submit]');
+    const hours = DAYS7.filter(([k]) => fd.get('d_' + k)).map(([k]) => `${k} ${fd.get('f_' + k)}-${fd.get('t_' + k)}`).join(', ');
+    if (!hours) { err.textContent = 'Pick at least one day people can book.'; return; }
+    if (DAYS7.some(([k]) => fd.get('d_' + k) && fd.get('f_' + k) >= fd.get('t_' + k))) { err.textContent = 'Each day’s closing time must be after its opening time.'; return; }
+    const data = Object.fromEntries(['business', 'phone', 'address', 'services', 'timezone', 'slot_minutes', 'buffer_minutes', 'days_ahead', 'min_notice_hours', 'calendar_mode', 'calendar_id', 'brand_color', 'logo_url', 'owner_email', 'review_link'].map(k => [k, fd.get(k) || '']));
+    data.hours = hours;
+    btn.disabled = true; btn.textContent = 'Saving…'; err.textContent = '';
+    try { L.me = await liteApi('save', data); toast(L.me.client ? 'Booking page saved' : 'Saved'); $('#bk').innerHTML = bookingHome(); checkCal(); window.scrollTo(0, 0); }
+    catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = 'Try again'; }
+  };
+}
+
+/* ---------- bookings & leads ---------- */
+V.bookings = () => `<div class="phead"><div><h1>Bookings & leads</h1><p>Everyone who booked or asked about your business through Ainexbot.</p></div><div class="acts"><a class="btn sec" href="#booking">My booking page</a></div></div><div id="bl">${CLOUD ? loading() : demoBox('See your bookings and leads')}</div>`;
+AFTER.bookings = async () => {
+  if (!CLOUD) return;
+  let s; try { s = await liteApi('stats'); } catch (e) { $('#bl').innerHTML = failBox(e, 'bookings'); return; }
+  const row = b => `<tr><td><b>${esc(b.name)}</b><div class="mute small">${esc(b.email)}${b.phone ? ' · ' + esc(b.phone) : ''}</div></td><td>${esc(when(b.start))}</td><td>${esc(b.service || '-')}</td><td><span class="tag ${b.status === 'booked' ? 'dark' : ''}">${esc(b.status)}</span>${b.reviewed ? ' <span class="tag">reviewed</span>' : ''}</td></tr>`;
+  const table = (list, empty) => list.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Customer</th><th>When</th><th>Service</th><th>Status</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>` : `<p class="mute" style="padding:18px 20px">${empty}</p>`;
+  $('#bl').innerHTML = `<div class="kpis">${[['Bookings this month', s.month.bookings || 0, IC.calendars], ['Leads this month', s.month.leads || 0, IC.contacts], ['Cancelled', s.month.cancelled || 0, IC.undo], ['Review clicks', s.month.reviews || 0, IC.agents]].map(([l, n, ic]) => `<div class="card kpi"><span class="lab">${I(ic)}${l}</span><b>${n}</b></div>`).join('')}</div>
+    <div class="card" style="overflow:hidden;margin-bottom:16px"><div class="chead"><h3>Coming up</h3><span class="mute small">${s.upcoming.length} booked</span></div>${table(s.upcoming, 'No upcoming bookings yet. <a href="#booking">Share your booking link</a> to fill your calendar.')}</div>
+    <div class="card" style="overflow:hidden;margin-bottom:16px"><div class="chead"><h3>Leads</h3>${isFreePlan() ? '<a class="small" href="#packages">Auto-reply to leads with Lite →</a>' : ''}</div>${s.leads.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Name</th><th>Contact</th><th>Message</th><th>Received</th></tr></thead><tbody>${s.leads.map(l => `<tr><td><b>${esc(l.name || '-')}</b></td><td class="small">${esc(l.email)}${l.phone ? '<br>' + esc(l.phone) : ''}</td><td class="small">${esc(l.message).slice(0, 160)}</td><td class="small">${esc(day(l.created))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mute" style="padding:18px 20px">No leads yet. Connect your website form and every enquiry shows up here.</p>'}</div>
+    <div class="card" style="overflow:hidden"><div class="chead"><h3>Past and cancelled</h3></div>${table(s.past, 'Nothing here yet.')}</div>`;
+};
+
+/* ---------- request a build: gallery of real work ---------- */
+const GAL = () => {
+  const A = window.AINEX, out = [];
+  (A.FUNNELS || []).slice(0, 9).forEach(f => out.push({ k: 'Funnels', t: f.t, s: f.where, img: `https://ainexdev.com/assets/funnels/${f.id}-desktop.jpg`, url: f.url, req: `A ${(f.trade || 'quote').toLowerCase()} funnel like ${f.t}`, type: 'Landing page or funnel' }));
+  (A.CASES || []).filter(c => c.imgs && c.imgs.length).forEach(c => { const web = /website|3D|dashboard/i.test(c.title + c.kicker + c.stack); out.push({ k: web ? 'Websites' : 'Automations', t: c.title.split(':')[0], s: c.stack, img: c.imgs[0][2] || c.imgs[0][0], local: c.imgs[0][0], url: 'work.html#' + c.id, req: 'Something like ' + c.title.split(':')[0], type: web ? 'Business website' : 'Automation system' }); });
+  return out;
+};
+V.requests = () => {
+  const P = window.AINEX.PROJECTS || [], g = GAL(), kinds = ['Funnels', 'Websites', 'Automations'].filter(k => g.some(x => x.k === k));
+  return `<div class="phead"><div><h1>Request a build</h1><p>Pick what you need, or point at something we built and say “one like this”. You get a plan and a fixed quote within 24 hours.</p></div><div class="acts"><button class="btn" type="button" data-req="Something else|">${I(IC.plus)}Request something else</button></div></div>
+  <div class="lite-svc">${P.map(p => `<button type="button" class="card lite-svc-i" data-req="${esc(p.name)}|"><b>${esc(p.name)}</b><span class="mute small">from ${window.AINEX.money(p.usd)}${p.mo ? ' + ' + window.AINEX.money(p.mo) + '/mo' : ''} · ${esc(p.time)}</span><span class="small">${esc(p.feats[0])}</span><span class="lite-go">Request →</span></button>`).join('')}</div>
+  <h2 class="lite-h2">One like these</h2><div class="lite-tabs" id="galTabs">${kinds.map((k, i) => `<a href="#requests" data-gal="${k}" class="${i ? '' : 'on'}">${k}</a>`).join('')}</div>
+  <div class="lite-gal" id="gal">${galHTML(kinds[0])}</div>
+  <h2 class="lite-h2">Your requests</h2><div id="myReq">${CLOUD ? loading() : '<p class="mute">Sign up to send and track requests.</p>'}</div>`;
+};
+function galHTML(k) { return GAL().filter(x => x.k === k).map(x => `<div class="card lite-gi"><a class="lite-gimg" href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.local || x.img)}" ${x.local ? `data-remote="${esc(x.img)}"` : ''} alt="${esc(x.t)}" loading="lazy" onerror="if(this.dataset.remote&&this.src!==this.dataset.remote){this.src=this.dataset.remote}else{this.parentNode.classList.add('noimg')}"></a><div class="lite-gb"><b>${esc(x.t)}</b><span class="mute small">${esc(x.s)}</span><button class="btn sec" type="button" data-req="${esc(x.type)}|${esc(x.req)}">One like this</button></div></div>`).join(''); }
+AFTER.requests = async () => { if (!CLOUD) return; try { L.proj = await liteApi('project'); $('#myReq').innerHTML = reqList(L.proj.requests); } catch (e) { $('#myReq').innerHTML = failBox(e); } };
+const reqList = rs => rs.length ? `<div class="card" style="overflow:hidden"><table class="tbl"><thead><tr><th>Request</th><th>Type</th><th>Sent</th><th>Status</th></tr></thead><tbody>${rs.map(r => `<tr><td><b>${esc(r.title)}</b></td><td class="small">${esc(r.type)}</td><td class="small">${esc(day(r.created))}</td><td><span class="tag ${/done|live/i.test(r.status) ? 'dark' : ''}">${esc(r.status)}</span></td></tr>`).join('')}</tbody></table></div>` : '<p class="mute">No requests yet.</p>';
+function requestDialog(type, title) {
+  const f = $('#dlgForm'), types = ['Landing page or funnel', 'Business website', 'Premium 3D website', 'Automation system', 'AI booking agent', 'A change to my project', 'Something else', ...(window.AINEX.PROJECTS || []).map(p => p.name)].filter((x, i, a) => a.indexOf(x) === i);
+  f.innerHTML = `<div class="dl" style="text-align:left"><h2 style="font-size:20px">Request a build</h2><p class="mute small" style="margin:6px 0 0">Joshua replies within 24 hours with a plan and a fixed quote.</p></div><div class="dbody f">
+    <label>What do you need?<select class="input" name="type">${types.map(t => `<option ${t === type ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+    <label>Short title<input class="input" name="title" required maxlength="120" value="${esc(title || '')}" placeholder="e.g. A quote funnel for my aircon business"></label>
+    <label>Tell us more<textarea class="input" name="details" rows="5" placeholder="Your business, your goal, pages or steps you need, websites you like, deadline…" style="padding:10px 12px"></textarea></label>
+    <label>Budget (optional)<input class="input" name="budget" placeholder="e.g. ${window.AINEX.money(600)}"></label>
+    <p class="small mute">Logo, photos or copy? Send them on the <a href="#files">Files</a> page after this, or by <a href="https://wa.me/${CONTACT.wa}" target="_blank" rel="noopener">WhatsApp</a> or <a href="mailto:${CONTACT.email}">email</a>.</p><p class="lite-err" id="rqErr"></p></div>
+    <div class="dfoot" style="display:flex;gap:10px;justify-content:flex-end"><button class="btn sec" value="cancel" formnovalidate>Cancel</button><button class="btn" value="ok" id="rqGo">Send request</button></div>`;
+  const d = $('#dlg'); d.returnValue = ''; d.onclose = null; d.showModal();
+  f.onsubmit = async e => {
+    if (e.submitter && e.submitter.value === 'cancel') return;
+    e.preventDefault();
+    if (!CLOUD) { d.close(); location.href = 'signup.html'; return; }
+    const fd = Object.fromEntries(new FormData(f)), go = $('#rqGo'); go.disabled = true; go.textContent = 'Sending…';
+    try { L.proj = await liteApi('request', fd); d.close(); toast('Request sent. We’ll reply within 24 hours.'); if ($('#myReq')) $('#myReq').innerHTML = reqList(L.proj.requests); }
+    catch (x) { $('#rqErr').textContent = x.message; go.disabled = false; go.textContent = 'Send request'; }
+  };
+}
+
+/* ---------- send files ---------- */
+V.files = () => `<div class="phead"><div><h1>Send files</h1><p>Logo, photos, copy, brand guide, logins doc… anything we need for your project. Files go to a private folder only Ainexbot can see.</p></div></div>
+  ${CLOUD ? `<label class="card lite-drop" id="drop"><input type="file" id="fileIn" multiple hidden><span class="circle">${I(IC.folder)}</span><b>Drop files here or click to choose</b><span class="mute small">Up to 8 MB each. Bigger? Send a Google Drive or WeTransfer link below.</span></label>
+  <div class="card pad" style="margin-top:14px"><label class="f">Note for these files (optional)<input class="input" id="fileNote" placeholder="e.g. Logo and 6 photos for the homepage"></label><div id="upList" class="lite-up"></div></div>` : demoBox('Send files for your project')}
+  <div class="grid2" style="margin-top:14px"><a class="card pad lite-way" href="https://wa.me/${CONTACT.wa}?text=${encodeURIComponent('Hi Ainexbot! Sending files for my project: ')}" target="_blank" rel="noopener"><span class="circle dark">${I(IC.conversations)}</span><span><b>Send on WhatsApp</b><span class="mute small">${CONTACT.waShow} · photos, voice notes, links</span></span></a>
+  <a class="card pad lite-way" href="mailto:${CONTACT.email}?subject=${encodeURIComponent('Files for my project')}"><span class="circle">${I(IC.contact)}</span><span><b>Send by email</b><span class="mute small">${CONTACT.email} · big files as a Drive link</span></span></a></div>
+  <h2 class="lite-h2">Files you’ve sent</h2><div id="sent">${CLOUD ? loading() : ''}</div>`;
+AFTER.files = async () => {
+  if (!CLOUD) return;
+  const inp = $('#fileIn'), drop = $('#drop');
+  const go = async list => {
+    const files = [...list]; if (!files.length) return; const box = $('#upList'), note = $('#fileNote').value;
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i], id = 'u' + uid();
+      box.insertAdjacentHTML('beforeend', `<div id="${id}"><span>${esc(f.name)}</span><span class="mute small">${Math.max(1, Math.round(f.size / 1024))} KB</span><b class="small">Uploading…</b></div>`);
+      const st = $('#' + id + ' b');
+      if (f.size > 8 * 1048576) { st.textContent = 'Too big (max 8 MB)'; continue; }
+      try { const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(f); });
+        await liteApi('upload', { name: f.name, type: f.type, data: b64, note, last: i === files.length - 1 }); st.textContent = 'Sent ✓'; }
+      catch (e) { st.textContent = e.message; }
+    }
+    loadSent();
+  };
+  inp.onchange = () => go(inp.files);
+  ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => go(e.dataTransfer.files));
+  loadSent();
+};
+async function loadSent() { const el = $('#sent'); if (!el) return; try { L.proj = await liteApi('project'); el.innerHTML = L.proj.files.length ? `<div class="card" style="overflow:hidden"><table class="tbl"><thead><tr><th>File</th><th>Size</th><th>Sent</th></tr></thead><tbody>${L.proj.files.map(f => `<tr><td>${esc(f.name)}</td><td class="small">${f.size_kb} KB</td><td class="small">${esc(day(f.time))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mute">Nothing sent yet.</p>'; } catch (e) { el.innerHTML = failBox(e); } }
+
+/* ---------- my project: real tracker ---------- */
+V.project = () => `<div class="phead"><div><h1>My project</h1><p>Where your build is, what’s next, and everything you’ve asked for.</p></div><div class="acts"><a class="btn sec" href="#files">${I(IC.folder)}Send files</a><button class="btn" type="button" data-req="A change to my project|">${I(IC.plus)}New request</button></div></div><div id="pj">${CLOUD ? loading() : demoBox('Track your project')}</div>`;
+AFTER.project = async () => {
+  if (!CLOUD) return;
+  try { L.proj = await liteApi('project'); } catch (e) { $('#pj').innerHTML = failBox(e, 'project'); return; }
+  const P = L.proj;
+  const proj = P.projects.map(p => `<div class="card pad" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:17px">${esc(p.project)}</b><span class="tag dark">${p.progress}% done${p.due ? ' · due ' + esc(day(p.due)) : ''}</span></div>
+    <div class="lite-bar big"><i style="width:${p.progress}%"></i></div>${p.stage ? `<p class="small"><b>Now:</b> ${esc(p.stage)}</p>` : ''}
+    ${p.milestones.length ? `<div class="lite-ms">${p.milestones.map(m => `<div class="${m.s}"><i></i>${esc(m.t)}${m.s === 'now' ? ' · in progress' : ''}</div>`).join('')}</div>` : ''}
+    ${p.notes ? `<p class="small" style="margin-top:10px">${esc(p.notes)}</p>` : ''}${p.files ? `<a class="btn sec" href="${esc(p.files)}" target="_blank" rel="noopener" style="margin-top:10px">${I(IC.folder)}Project files</a>` : ''}
+    ${p.updated ? `<p class="mute small" style="margin-top:8px">Updated ${esc(day(p.updated))}</p>` : ''}</div>`).join('');
+  $('#pj').innerHTML = (proj || `<div class="card pad lite-cta"><h3>No project yet</h3><p class="mute">When we start building for you, your progress, milestones and files show up here.</p><a class="btn" href="#requests">Request a build</a></div>`) +
+    `<h2 class="lite-h2">Your requests</h2>${reqList(P.requests)}<h2 class="lite-h2">Files you’ve sent</h2>${P.files.length ? `<p class="small">${P.files.length} files · <a href="#files">send more</a></p>` : '<p class="mute">None yet. <a href="#files">Send files</a></p>'}`;
+};
+
+/* ---------- plan request (invoice) ---------- */
+function planDialog(name) {
+  const p = PLANS.find(x => x.name === name) || {};
+  const f = $('#dlgForm');
+  f.innerHTML = `<div class="dl" style="text-align:left"><h2 style="font-size:20px">Switch to ${esc(name)}</h2></div><div class="dbody">
+    <p><b>${p.monthly ? window.AINEX.money(p.monthly) + ' a month' : ''}</b>${p.setup ? ' + ' + window.AINEX.money(p.setup) + ' one-time setup' : ''}</p>
+    <ol class="small" style="padding-left:18px;line-height:1.7"><li>Click <b>Send me the invoice</b>.</li><li>We email your invoice within 24 hours. Pay by bank transfer.</li><li>As soon as it’s paid, your plan switches on and we set everything up with you.</li></ol><p class="lite-err" id="plErr"></p></div>
+    <div class="dfoot" style="display:flex;gap:10px;justify-content:flex-end"><button class="btn sec" value="cancel" formnovalidate>Not now</button><button class="btn" value="ok" id="plGo">Send me the invoice</button></div>`;
+  const d = $('#dlg'); d.returnValue = ''; d.onclose = null; d.showModal();
+  f.onsubmit = async e => {
+    if (e.submitter && e.submitter.value === 'cancel') return;
+    e.preventDefault(); if (!CLOUD) { d.close(); location.href = 'signup.html'; return; }
+    const go = $('#plGo'); go.disabled = true; go.textContent = 'Sending…';
+    try { const r = await liteApi('plan', { plan: name }); d.close(); toast('Invoice requested. Check your email.'); const n = $('#planNote'); if (n) n.innerHTML = `<div class="card pad lite-ok">✓ ${esc(r.message)}</div>`; }
+    catch (x) { $('#plErr').textContent = x.message; go.disabled = false; go.textContent = 'Send me the invoice'; }
+  };
+}
+
 /* ---------- router ---------- */
 let pick = '', liveBot = null;
 function route() {
   let r = (location.hash || '').slice(1);
-  if (!V[r]) r = S.cur ? 'dashboard' : 'agency';
+  if (!V[r]) r = CLOUD && !S.seenBooking ? 'booking' : (S.cur ? 'dashboard' : 'agency');
   if (needsAcct(r) && !acct()) {
     if (S.subs.length) { S.cur = S.subs[0].id; save(); toast('Opened ' + S.subs[0].name + '. Use the switcher to change.'); }
     else r = 'agency';
@@ -493,6 +719,7 @@ function route() {
   if (r === 'work') liveBot = Mascot.mount($('#workBot'), { size: '200px', greet: 'Here’s what we’ve built!' });
   if (r === 'builder' && (S.btab || 'build') === 'build') { drawFlow(); if (S.showTest) { S.showTest = 0; testPanel(); } }
   if (r === 'conversations') { const m = $('#msgs'); if (m) m.scrollTop = m.scrollHeight; }
+  if (AFTER[r]) AFTER[r]().then(() => { if (r === 'booking') checkCal(); }).catch(() => {});
   if (r === 'contact' && pick) { const n = $('#need'); if ([...n.options].some(o => o.text === pick)) n.value = pick; pick = ''; }
   window.scrollTo(0, 0);
 }
@@ -551,6 +778,13 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button,a,tr'); if (!t) return;
   if (t.dataset.open) { S.cur = t.dataset.open; save(); location.hash = 'dashboard'; route(); return; }
   if (t.dataset.pick) pick = t.dataset.pick;
+  if (t.dataset.copy != null) { navigator.clipboard.writeText(t.dataset.copy).then(() => toast('Copied'), () => toast('Select and copy it by hand')); return; }
+  if (t.dataset.editBooking != null && L.me) { $('#bk').innerHTML = wizard(L.me.client); wireWizard(); window.scrollTo(0, 0); return; }
+  if (t.dataset.checkcal != null) { t.disabled = true; t.textContent = 'Checking…'; checkCal(); return; }
+  if (t.dataset.retry) { route(); return; }
+  if (t.dataset.req != null) { const [ty, ti] = t.dataset.req.split('|'); requestDialog(ty, ti); return; }
+  if (t.dataset.gal) { e.preventDefault(); document.querySelectorAll('#galTabs a').forEach(a => a.classList.toggle('on', a === t)); $('#gal').innerHTML = galHTML(t.dataset.gal); return; }
+  if (t.dataset.planreq) { planDialog(t.dataset.planreq); return; }
   if (t.dataset.flow) { S.flow = t.dataset.flow; S.btab = 'build'; save(); if (location.hash === '#builder') route(); else location.hash = 'builder'; return; }
   if (t.dataset.thread) { S.thread = t.dataset.thread; save(); if (location.hash === '#conversations') route(); }
   if (t.dataset.range) { S.range = +t.dataset.range; save(); document.querySelectorAll('#ranges button').forEach(b => b.classList.toggle('on', b === t)); drawChart(); }
