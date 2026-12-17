@@ -442,14 +442,40 @@ V.work = () => `<section class="hero"><div><h1>Systems that answer, book and fol
 
 /* ---------- packages ---------- */
 /* ---------- how to pay: Wise worldwide, InstaPay QR (GCash or BPI) in the Philippines ---------- */
+const PAY_FALLBACK = { wise_link: 'https://wise.com/pay/me/joshuam4970', wisetag: '@joshuam4970', gcash_qr: 'assets/pay/gcash-instapay-qr.png', bpi_qr: 'assets/pay/bpi-instapay-qr.png', whatsapp: '639696171479', email: 'shuakai15@gmail.com' };
+/* pay options for one invoice (or general, when inv is empty) */
+function payOptions(inv, pay) {
+  const p = Object.assign({}, PAY_FALLBACK, pay || {}), ph = window.AINEX.inPH();
+  ['gcash_qr', 'bpi_qr'].forEach(k => { p[k] = String(p[k] || '').replace(/^https:\/\/(www\.)?ainexbot\.com\//, ''); });   // same-site images load faster
+  const ref = inv ? inv.number + ' (' + inv.total + ')' : 'my Ainexbot plan';
+  const msg = encodeURIComponent('Hi Joshua, here is my payment for ' + ref + '.');
+  const qr = (src, t, sub) => src ? `<figure class="pay-qr"><img src="${esc(src)}" alt="${esc(t)} InstaPay QR code" loading="lazy" width="200" height="200"><figcaption><b>${t}</b><span class="mute small">${sub}</span></figcaption></figure>` : '';
+  const phBlock = `<div class="pay-way"><h4>Philippines: GCash, Maya or any bank</h4><p class="small mute">Open your app, choose <b>Scan QR</b> or <b>InstaPay</b>, and scan either code.${inv && inv.currency !== 'PHP' && inv.total_php ? ` Pay <b>${esc(inv.total_php)}</b>.` : ''}</p>
+      <div class="pay-qrs">${qr(p.gcash_qr, 'GCash', 'Joshua M. · InstaPay QR')}${qr(p.bpi_qr, 'BPI', 'Joshua Mendoza · InstaPay QR')}</div></div>`;
+  const wise = `<div class="pay-way"><h4>Wise: from anywhere</h4><p class="small mute">Bank transfer in your own currency (USD, AUD, GBP, EUR, CAD, NZD, PHP and more), no fee from us.${p.wisetag ? ` Already on Wise? Send to <b>${esc(p.wisetag)}</b>.` : ''}</p>
+      ${p.wise_link ? `<a class="btn" href="${esc(p.wise_link)}" target="_blank" rel="noopener">Pay with Wise</a>` : ''}</div>`;
+  const proof = `<div class="pay-way pay-proof"><h4>After paying: send us a screenshot</h4><p class="small mute">Send your receipt so we can switch your plan on right away.</p>
+      <div class="pay-btns">${p.whatsapp ? `<a class="btn sec" href="https://wa.me/${esc(p.whatsapp)}?text=${msg}" target="_blank" rel="noopener">Send on WhatsApp</a>` : ''}<a class="btn sec" href="mailto:${esc(p.email)}?subject=${encodeURIComponent('Payment for ' + (inv ? inv.number : 'my Ainexbot plan'))}&body=${msg}">Send by email</a></div></div>`;
+  return (ph ? phBlock + wise : wise + phBlock) + proof;
+}
 function payBox() {
-  const ph = window.AINEX.cur() === 'PHP';
-  const qr = (src, t, sub) => `<figure class="pay-qr"><img src="${src}" alt="${esc(t)} InstaPay QR code" loading="lazy" width="200" height="200"><figcaption><b>${t}</b><span class="mute small">${sub}</span></figcaption></figure>`;
-  const phBlock = `<div class="pay-way"><h4>In the Philippines: scan to pay</h4><p class="small mute">Open GCash, Maya or your bank app, choose <b>Scan QR</b> or <b>InstaPay</b>, and scan either code. Pay the peso amount on your invoice, then send the receipt in <a href="#contact">Contact us</a> or WhatsApp.</p>
-      <div class="pay-qrs">${qr('assets/pay/gcash-instapay-qr.png', 'GCash', 'Joshua M. · InstaPay QR')}${qr('assets/pay/bpi-instapay-qr.png', 'BPI', 'Joshua Mendoza · InstaPay QR')}</div></div>`;
-  const wise = `<div class="pay-way"><h4>${ph ? 'From abroad' : 'Anywhere in the world'}: Wise</h4><p class="small mute">Your invoice has a Wise payment link. Pay by bank transfer in your own currency (AUD, USD, GBP, EUR, CAD, NZD and more) with no fee from us. Already on Wise? Send to <b>@joshuam4970</b>.</p></div>`;
-  return `<div class="card pad" style="margin-top:16px"><h3>How paying works</h3><p class="small" style="margin:6px 0 12px">Pick a plan and we email your invoice within 24 hours, in ${esc(window.AINEX.CURS[window.AINEX.cur()].name)}. Your plan switches on as soon as it’s paid. No card on file, cancel any time.</p>
-    ${ph ? phBlock + wise : wise + `<details class="pay-more"><summary class="small">Paying from the Philippines?</summary>${phBlock}</details>`}</div>`;
+  return `<div class="card pad" style="margin-top:16px" id="invBox"><h3>How paying works</h3><p class="small" style="margin:6px 0 4px">Pick a plan and your invoice arrives by email right away. Pay with Wise, or GCash and InstaPay in the Philippines, then send us the screenshot. Your plan switches on as soon as it’s paid. No card on file, cancel any time.</p>
+    ${payOptions(null, L.pay)}</div><div id="invList"></div>`;
+}
+function invList(list) {
+  if (!list || !list.length) return '';
+  const tag = st => st === 'paid' ? '<span class="tag green">Paid</span>' : st === 'void' ? '<span class="tag">Cancelled</span>' : '<span class="tag amber">Waiting for payment</span>';
+  return `<div class="card pad" style="margin-top:16px"><h3>Your invoices</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Invoice</th><th>Plan</th><th>Total</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>
+    ${list.map(i => `<tr><td><b>${esc(i.number)}</b><br><span class="mute small">${esc(i.created)}</span></td><td>${esc(i.plan)}${i.notes ? `<br><span class="mute small">${esc(i.notes)}</span>` : ''}</td><td>${esc(i.total)}</td><td>${esc(i.status === 'paid' && i.period_end ? 'Active until ' + i.period_end : i.due)}</td><td>${tag(i.status)}</td>
+      <td>${i.status === 'sent' ? `<button class="btn" type="button" data-payinv="${esc(i.number)}">Pay now</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function payDialog(inv, pay, headline) {
+  const f = $('#dlgForm');
+  f.innerHTML = `<div class="dl" style="text-align:left"><h2 style="font-size:20px">${esc(headline || 'Pay invoice ' + inv.number)}</h2></div><div class="dbody pay-dlg">
+    <div class="pay-sum"><div><span class="mute small">Invoice</span><b>${esc(inv.number)}</b></div><div><span class="mute small">${esc(inv.plan)}</span><b>${esc(inv.total)}</b></div><div><span class="mute small">Due</span><b>${esc(inv.due)}</b></div></div>
+    <p class="small mute" style="margin:8px 0 0">We also emailed this invoice to you.</p>${payOptions(inv, pay)}</div>
+    <div class="dfoot" style="display:flex;justify-content:flex-end"><button class="btn sec" value="cancel" formnovalidate>Close</button></div>`;
+  const d = $('#dlg'); d.returnValue = ''; d.onclose = null; f.onsubmit = null; if (!d.open) d.showModal();
 }
 V.packages = () => `<div class="phead"><div><h1>Plan & billing</h1><p>You’re on <b>${esc(S.user.plan)}</b>. Free gives you a booking page for life. Lite removes the limits and adds reminders, review requests and lead replies for ${window.AINEX.money(29)} a month.</p></div></div>
   <div class="plans plans4">${PLANS.map(p => { const mine = S.user.plan === p.name; return `<div class="card plan ${p.hot ? 'hot' : ''}">${p.hot ? '<span class="badge">Most popular</span>' : ''}<h3>${p.name}</h3><span class="mute small">${p.blurb}</span>
@@ -457,7 +483,7 @@ V.packages = () => `<div class="phead"><div><h1>Plan & billing</h1><p>You’re o
     ${mine ? `<span class="btn block sec" aria-disabled="true">Your plan</span>` : p.id === 'free' ? `<a class="btn block sec" href="#booking">Get my free page</a>` : `<button class="btn block ${p.hot ? 'inv' : 'sec'}" type="button" data-planreq="${esc(p.name)}">${p.cta}</button>`}</div>`; }).join('')}</div>
   <div id="planNote" style="margin-top:16px"></div>
   ${payBox()}
-  <p class="small mute" style="margin-top:16px">Prices in ${window.AINEX.CURS[window.AINEX.cur()].name} at today’s rate, and negotiable: message us. Tools a package needs, such as SMS credits or your own CRM plan, are billed to your account at cost.</p>`;
+  <p class="small mute" style="margin-top:16px">Prices in ${window.AINEX.CURS[window.AINEX.cur()].name}${window.AINEX.cur() === 'USD' ? '' : ' at today’s rate'}, and negotiable: message us. Tools a package needs, such as SMS credits or your own CRM plan, are billed to your account at cost.</p>`;
 
 /* ---------- contact ---------- */
 const NEEDS = ['Not sure yet', ...Object.values(FLOWS).map(f => f.name), 'A custom automation', 'A custom AI agent', 'Meta Ads reporting', ...PLANS.map(p => p.name + ' package')];
@@ -696,6 +722,15 @@ AFTER.project = async () => {
     `<h2 class="lite-h2">Your requests</h2>${reqList(P.requests)}<h2 class="lite-h2">Files you’ve sent</h2>${P.files.length ? `<p class="small">${P.files.length} files · <a href="#files">send more</a></p>` : '<p class="mute">None yet. <a href="#files">Send files</a></p>'}`;
 };
 
+/* ---------- mobile menu ---------- */
+function setMenu(open) {
+  $('#side').classList.toggle('open', open); document.body.classList.toggle('menu-open', open);
+  const b = $('#menuBtn'); if (b) { b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); }
+  if (open) { const c = $('#sideClose'); if (c) c.focus(); }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#side').classList.contains('open')) setMenu(false); });
+document.addEventListener('click', e => { if (e.target.id === 'scrim') setMenu(false); });
+
 /* ---------- setup checklist (paid plans) ---------- */
 const ONB_GO = { booking: 'Open booking page', files: 'Send files', contact: 'Contact us' };
 function onbStrip(o) {
@@ -722,6 +757,11 @@ function onbList(o) {
     <p class="mute small" style="margin-top:14px">Stuck on a step? <a href="#contact">Message us</a> and we’ll do it with you.</p>`;
 }
 V.setup = () => `<div class="phead"><div><h1>Setup checklist</h1><p>Everything we need to get your plan fully running. Your steps on the left, ours on the right.</p></div></div><div id="onb">${CLOUD ? loading('Loading your checklist…') : demoBox('Your setup checklist')}</div>`;
+AFTER.packages = async () => {
+  if (!CLOUD) return;
+  try { const r = await liteApi('invoices'); L.pay = r.pay; L.invoices = r.invoices; const b = $('#invList'); if (b) b.innerHTML = invList(r.invoices); }
+  catch (e) { /* the plans still show; invoices just don't load */ }
+};
 AFTER.setup = async () => {
   if (!CLOUD) return;
   try { L.me = await liteApi('me'); } catch (e) { $('#onb').innerHTML = failBox(e, 'setup'); return; }
@@ -736,19 +776,32 @@ async function onbTick(btn) {
 
 /* ---------- plan request (invoice) ---------- */
 function planDialog(name) {
-  const p = PLANS.find(x => x.name === name) || {};
+  const p = PLANS.find(x => x.name === name) || {}, C = window.AINEX.CURS;
+  let cur = window.AINEX.cur();
   const f = $('#dlgForm');
+  const amounts = () => { const host = p.id === 'pro' && $('#plHost') && $('#plHost').checked; const m = host ? 129 : p.monthly;
+    window.AINEX.setCur(cur); const out = `<b>${m ? window.AINEX.money(m) + ' a month' : ''}</b>${p.setup ? ' + ' + window.AINEX.money(p.setup) + ' one-time setup' : ''}`; return out; };
   f.innerHTML = `<div class="dl" style="text-align:left"><h2 style="font-size:20px">Switch to ${esc(name)}</h2></div><div class="dbody">
-    <p><b>${p.monthly ? window.AINEX.money(p.monthly) + ' a month' : ''}</b>${p.setup ? ' + ' + window.AINEX.money(p.setup) + ' one-time setup' : ''}</p>
-    <ol class="small" style="padding-left:18px;line-height:1.7"><li>Click <b>Send me the invoice</b>.</li><li>We email your invoice within 24 hours, with a Wise payment link and bank details.</li><li>${window.AINEX.cur() === 'PHP' ? 'Scan our GCash or BPI InstaPay QR (in Plan & billing), or pay through Wise.' : 'Pay through Wise by bank transfer in your own currency. No fees from us.'}</li><li>As soon as it’s paid, your plan switches on and we set everything up with you.</li></ol><p class="lite-err" id="plErr"></p></div>
-    <div class="dfoot" style="display:flex;gap:10px;justify-content:flex-end"><button class="btn sec" value="cancel" formnovalidate>Not now</button><button class="btn" value="ok" id="plGo">Send me the invoice</button></div>`;
+    <p id="plAmt" style="font-size:16px">${amounts()}</p>
+    <label class="small" style="display:flex;align-items:center;gap:8px;margin:6px 0 10px">Invoice currency
+      <select id="plCur" style="padding:6px 8px;border-radius:8px;border:1px solid var(--line)">${Object.keys(C).map(k => `<option value="${k}" ${k === cur ? 'selected' : ''}>${k} ${C[k].sym}</option>`).join('')}</select></label>
+    ${p.id === 'pro' ? `<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 10px"><input type="checkbox" id="plHost" style="margin-top:3px"> I don’t have GoHighLevel: host it for me (${window.AINEX.money(129)} a month instead of ${window.AINEX.money(79)})</label>` : ''}
+    <ol class="small" style="padding-left:18px;line-height:1.7"><li>Click <b>Get my invoice</b>. It arrives in your email straight away.</li><li>Pay with Wise from anywhere, or scan our GCash or BPI QR in the Philippines.</li><li>Send us a screenshot of your payment on WhatsApp or by email.</li><li>We switch your plan on and start your setup.</li></ol><p class="lite-err" id="plErr"></p></div>
+    <div class="dfoot" style="display:flex;gap:10px;justify-content:flex-end"><button class="btn sec" value="cancel" formnovalidate>Not now</button><button class="btn" value="ok" id="plGo">Get my invoice</button></div>`;
   const d = $('#dlg'); d.returnValue = ''; d.onclose = null; d.showModal();
+  const redraw = () => { $('#plAmt').innerHTML = amounts(); };
+  $('#plCur').onchange = e => { cur = e.target.value; redraw(); };
+  if ($('#plHost')) $('#plHost').onchange = redraw;
   f.onsubmit = async e => {
     if (e.submitter && e.submitter.value === 'cancel') return;
     e.preventDefault(); if (!CLOUD) { d.close(); location.href = 'signup.html'; return; }
-    const go = $('#plGo'); go.disabled = true; go.textContent = 'Sending…';
-    try { const r = await liteApi('plan', { plan: name }); d.close(); toast('Invoice requested. Check your email.'); const n = $('#planNote'); if (n) n.innerHTML = `<div class="card pad lite-ok">✓ ${esc(r.message)}</div>`; }
-    catch (x) { $('#plErr').textContent = x.message; go.disabled = false; go.textContent = 'Send me the invoice'; }
+    const go = $('#plGo'); go.disabled = true; go.textContent = 'Making your invoice…';
+    try {
+      const r = await liteApi('plan', { plan: name, cur, hosted: !!($('#plHost') && $('#plHost').checked) });
+      L.pay = r.pay; payDialog(r.invoice, r.pay, 'Your invoice is ready');
+      toast('Invoice ' + r.invoice.number + ' sent to your email.');
+      AFTER.packages && AFTER.packages();
+    } catch (x) { $('#plErr').textContent = x.message; go.disabled = false; go.textContent = 'Get my invoice'; }
   };
 }
 
@@ -763,7 +816,7 @@ function route() {
   }
   renderChrome(r);
   $('#view').innerHTML = V[r](acct());
-  $('#side').classList.remove('open');
+  setMenu(false);
   if (liveBot) { liveBot.destroy(); liveBot = null; }
   if (r === 'dashboard') { drawChart(); liveBot = Mascot.mount($('#dashBot'), { size: '96px', bubble: 'left', greet: S.user.name ? `Hi ${S.user.name.split(' ')[0]}! Let's grow your business!` : "Let's grow your business!", lines: ['Reply to new leads first!', 'You’re doing great.', 'Need an automation? Tap the bolt.'] }); }
   if (r === 'work') liveBot = Mascot.mount($('#workBot'), { size: '200px', greet: 'Here’s what we’ve built!' });
@@ -836,6 +889,7 @@ document.addEventListener('click', e => {
   if (t.dataset.gal) { e.preventDefault(); document.querySelectorAll('#galTabs a').forEach(a => a.classList.toggle('on', a === t)); $('#gal').innerHTML = galHTML(t.dataset.gal); return; }
   if (t.dataset.planreq) { planDialog(t.dataset.planreq); return; }
   if (t.dataset.onb) { onbTick(t); return; }
+  if (t.dataset.payinv) { const inv = (L.invoices || []).find(i => i.number === t.dataset.payinv); if (inv) payDialog(inv, L.pay); return; }
   if (t.dataset.flow) { S.flow = t.dataset.flow; S.btab = 'build'; save(); if (location.hash === '#builder') route(); else location.hash = 'builder'; return; }
   if (t.dataset.thread) { S.thread = t.dataset.thread; save(); if (location.hash === '#conversations') route(); }
   if (t.dataset.range) { S.range = +t.dataset.range; save(); document.querySelectorAll('#ranges button').forEach(b => b.classList.toggle('on', b === t)); drawChart(); }
@@ -846,7 +900,8 @@ document.addEventListener('click', e => {
   if (t.id === 'signOut') { t.disabled = true; t.textContent = 'Signing out…'; Auth.signOut().finally(() => location.replace('login.html')); return; }
   if (t.id === 'switchBtn') { swPop(); return; }
   if (t.dataset.agency != null) { S.cur = null; save(); location.hash = 'agency'; route(); return; }
-  if (t.id === 'menuBtn') { $('#side').classList.toggle('open'); return; }
+  if (t.id === 'menuBtn') { setMenu(!$('#side').classList.contains('open')); return; }
+  if (t.id === 'sideClose' || t.id === 'scrim') { setMenu(false); return; }
   if (t.id === 'newSub') ask('Create sub-account', [['name', 'Business name'], ['industry', 'Industry'], ['city', 'City']], v => { S.subs.push({ id: uid(), ...v, created: ymd(today()), contacts: [], appts: [], leads: Array(90).fill(0) }); toast('Sub-account created'); });
   const a = acct();
   if (t.id === 'newContact' && a) ask('Add contact', [['name', 'Full name'], ['phone', 'Phone', 'tel'], ['source', 'Source', 'select', SOURCES], ['stage', 'Stage', 'select', STAGES], ['value', 'Deal value ($)', 'number', '0']], v => { a.contacts.unshift({ id: uid(), ...v, created: ymd(today()), msgs: [] }); a.leads[a.leads.length - 1]++; toast('Contact added'); });
