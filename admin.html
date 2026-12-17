@@ -78,14 +78,41 @@ td select{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8
 .gate code{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0a0a0a;color:#fff;border-radius:10px;padding:10px 16px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+/* tabs + guides */
+.atabs{display:flex;gap:4px;margin-left:8px}
+.atabs a{color:#a1a1aa;text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:8px}
+.atabs a:hover{color:#fff;background:#18181b}
+.atabs a.on{color:#fff;background:#27272a}
+.drop{display:flex;align-items:center;gap:16px;padding:22px;border:2px dashed #cbd5e1;border-radius:14px;background:#fff;margin-bottom:18px;transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--blue);background:#eff6ff}
+.drop .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:#eff6ff;color:var(--blue);flex:none}
+.drop .ic .ico{width:22px;height:22px}
+.drop b{display:block}
+.drop small{color:var(--mute)}
+.drop .sp{flex:1}
+.gsec{margin-bottom:18px}
+.gsec h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.gdoc{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px 14px;align-items:center;padding:16px}
+.gdoc .pdf{width:44px;height:52px;border-radius:8px;flex:none;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(160deg,#ef4444,#b91c1c);box-shadow:inset 0 -10px 0 rgba(0,0,0,.12)}
+.gdoc .pdf.other{background:linear-gradient(160deg,#64748b,#334155)}
+.gdoc .gi{flex:1;min-width:0}
+.gdoc .gi b{display:block;font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+.gdoc .gi small{color:var(--mute);font-size:12px}
+.gdoc .ga{grid-column:2;display:flex;gap:6px}
+.gdoc .ga .btn{height:32px;padding:0 10px}
+.gdoc .ga .del:hover{border-color:var(--red);color:var(--red)}
+.gtools{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.gtools .search{flex:1}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
-@media(max-width:640px){.top{padding:0 14px;gap:8px}.top .upd,.top .hide-sm{display:none}.wrap{padding:20px 14px 50px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.search{min-width:0;flex:1 1 100%}.tools h2{flex:1 1 100%}}
+@media(max-width:640px){.atabs{margin-left:0}.atabs a{padding:6px 8px;font-size:13px}.top .pill{display:none}.top img{height:22px}#out{padding:0 10px}.drop{flex-wrap:wrap}.top{padding:0 14px;gap:8px}.top .upd,.top .hide-sm{display:none}.wrap{padding:20px 14px 50px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.search{min-width:0;flex:1 1 100%}.tools h2{flex:1 1 100%}}
 </style>
 </head>
 <body>
 <header class="top">
   <a href="index.html" aria-label="Ainexbot home"><img src="assets/logo-white.svg" alt="Ainexbot"></a>
   <span class="pill">Admin</span>
+  <nav class="atabs" id="atabs" hidden><a href="#clients" data-tab="clients">Clients</a><a href="#guides" data-tab="guides">Guides</a></nav>
   <span class="sp"></span>
   <span class="upd" id="upd"></span>
   <button class="btn dark" id="refresh" type="button" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span class="hide-sm">Refresh</span></button>
@@ -172,13 +199,14 @@ async function start() {
     else gate('Couldn’t load the admin data', esc(m) || 'Please check your connection and try again.', '<button class="btn blue" onclick="location.reload()">Try again</button>');
     return;
   }
-  $('#refresh').hidden = false;
+  $('#refresh').hidden = false; $('#atabs').hidden = false;
   render();
-  setInterval(() => refresh(true), 60000);
+  setInterval(() => { if (tab() === 'clients') refresh(true); }, 60000);
 }
 
 async function refresh(quiet) {
   const b = $('#refresh'); b.disabled = true;
+  if (tab() === 'guides') { await loadGuides(); render(); b.disabled = false; if (!quiet) toast('Updated'); return; }
   try { await load(); render(); if (!quiet) toast('Updated'); }
   catch (e) { if (!quiet) toast('Couldn’t refresh: ' + e.message); }
   b.disabled = false;
@@ -271,7 +299,13 @@ function table() {
    <div class="tablewrap"><table><thead><tr><th>Client</th><th>Business</th><th>Phone</th><th>Plan</th><th>Signed up with</th><th>Joined</th><th>Last sign-in</th><th>Sign-ins</th><th>Status</th><th></th></tr></thead><tbody id="tbody">${body}</tbody></table></div></div>`;
 }
 
+const tab = () => (location.hash === '#guides' ? 'guides' : 'clients');
 function render() {
+  document.querySelectorAll('#atabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab()));
+  if (tab() === 'guides') return renderGuides();
+  renderClients();
+}
+function renderClients() {
   const focus = document.activeElement && document.activeElement.id === 'q' ? document.activeElement.selectionStart : null;
   root.innerHTML = `<h1>Clients &amp; sign-ins</h1><p class="sub">Everyone who created an account, and who signed in recently.</p>
    ${SAMPLE ? '<div class="note"><b>Sample data.</b> This preview uses made-up clients because real accounts aren’t switched on here. On ainexbot.com you’ll see your real users.</div>' : ''}
@@ -309,6 +343,97 @@ root.addEventListener('click', e => {
 });
 $('#refresh').addEventListener('click', () => refresh(false));
 $('#out').addEventListener('click', e => { e.target.disabled = true; Auth.signOut().finally(() => location.replace('login.html')); });
+
+/* =========================================================
+   GUIDES — private PDFs and docs in Supabase storage (bucket admin-docs).
+   Only admins can list, open, upload or delete (see guides-setup.sql).
+   ========================================================= */
+const BUCKET = 'admin-docs';
+const G = { files: [], loaded: false, err: '', q: '', busy: '' };
+const SAMPLE_DOCS = ['Ainexbot Free trial setup guide.pdf', 'Ainexbot Pro setup guide.pdf', 'Ainexbot Pro + AI setup guide.pdf', 'Care plan setup guide.pdf', 'Growth plan setup guide.pdf', 'Loom demo video scripts.pdf'];
+/* storage keys: keep letters, numbers, spaces and - _ . ( ) ; "+" becomes "plus" */
+const keyOf = name => name.replace(/\+/g, 'plus').replace(/[^\w .()-]/g, '').replace(/\s+/g, ' ').trim();
+const nice = key => key.replace(/\.[a-z0-9]+$/i, '').replace(/ plus /gi, ' + ');
+const size = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const group = key => /setup guide/i.test(key) ? 'Plan setup guides' : /loom|video|script/i.test(key) ? 'Videos and scripts' : /case study/i.test(key) ? 'Case studies' : 'Other documents';
+async function storage() { const c = await Auth.client(); return c.storage.from(BUCKET); }
+async function loadGuides() {
+  G.err = '';
+  if (SAMPLE || !Auth.live) { G.files = SAMPLE_DOCS.map((n, i) => ({ name: keyOf(n), size: 9000 + i * 1300, at: new Date(Date.now() - i * 36e5).toISOString() })); G.loaded = true; return; }
+  try {
+    const { data, error } = await (await storage()).list('', { limit: 1000, sortBy: { column: 'name', order: 'asc' } });
+    if (error) throw error;
+    G.files = (data || []).filter(f => f.name && !f.name.startsWith('.')).map(f => ({ name: f.name, size: (f.metadata && f.metadata.size) || 0, at: f.updated_at || f.created_at }));
+  } catch (e) { G.err = e.message || String(e); }
+  G.loaded = true;
+}
+function renderGuides() {
+  if (!G.loaded) { root.innerHTML = '<p class="mute">Loading guides…</p>'; loadGuides().then(render); return; }
+  if (G.err) {
+    root.innerHTML = /bucket not found|not found/i.test(G.err)
+      ? `<div class="card gate"><h1>One step left</h1><p>The private Guides folder isn’t in Supabase yet. Open Supabase → SQL Editor, paste <code>guides-setup.sql</code> and click Run. Then refresh this page.</p><button class="btn blue" onclick="location.reload()">Refresh</button></div>`
+      : `<div class="card gate"><h1>Couldn’t load the guides</h1><p>${esc(G.err)}</p><button class="btn blue" onclick="location.reload()">Try again</button></div>`;
+    return;
+  }
+  const q = G.q.trim().toLowerCase();
+  const list = G.files.filter(f => !q || f.name.toLowerCase().includes(q));
+  const groups = {};
+  list.forEach(f => { (groups[group(f.name)] = groups[group(f.name)] || []).push(f); });
+  const order = ['Plan setup guides', 'Videos and scripts', 'Case studies', 'Other documents'];
+  const focus = document.activeElement && document.activeElement.id === 'gq' ? document.activeElement.selectionStart : null;
+  root.innerHTML = `<h1>Guides</h1><p class="sub">Your private setup guides and documents. Only admins can see them, and links expire after an hour.</p>
+    ${SAMPLE ? '<div class="note"><b>Sample list.</b> Real accounts aren’t switched on here. On ainexbot.com this shows the files in your private Supabase folder.</div>' : ''}
+    <label class="drop" id="drop"><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
+      <span><b>${G.busy ? esc(G.busy) : 'Drop PDFs here to upload'}</b><small>Or choose files. A file with the same name replaces the old one.</small></span><span class="sp"></span>
+      <span class="btn blue">Choose files</span><input type="file" id="gfile" multiple accept=".pdf,.doc,.docx,.xlsx,.csv,.png,.jpg,.jpeg,.txt" hidden></label>
+    <div class="gtools"><label class="search"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gq" type="search" placeholder="Search guides" value="${esc(G.q)}" aria-label="Search guides"></label><span class="mute" style="font-size:13px">${G.files.length} file${G.files.length === 1 ? '' : 's'}</span></div>
+    ${list.length ? order.filter(k => groups[k]).map(k => `<section class="gsec"><h2>${k}</h2><div class="glist">${groups[k].map(f => {
+      const ext = (f.name.split('.').pop() || '').toUpperCase();
+      return `<div class="card gdoc"><span class="pdf ${ext === 'PDF' ? '' : 'other'}">${esc(ext.slice(0, 4))}</span><span class="gi"><b title="${esc(nice(f.name))}">${esc(nice(f.name))}</b><small>${f.size ? size(f.size) + ' · ' : ''}${f.at ? 'updated ' + ago(D(f.at)).toLowerCase() : ''}</small></span>
+        <span class="ga"><button class="btn" type="button" data-open="${esc(f.name)}">Open</button><button class="btn" type="button" data-dl="${esc(f.name)}" aria-label="Download ${esc(nice(f.name))}" title="Download"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg></button><button class="btn del" type="button" data-del="${esc(f.name)}" aria-label="Delete ${esc(nice(f.name))}" title="Delete"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></span></div>`; }).join('')}</div></section>`).join('')
+      : `<div class="card empty">${G.files.length ? 'No guides match your search.' : 'No guides yet. Drop your PDFs above to upload them.'}</div>`}`;
+  $('#upd').textContent = 'Updated ' + new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  if (focus !== null) { const i = $('#gq'); i.focus(); i.setSelectionRange(focus, focus); }
+}
+async function uploadFiles(files) {
+  files = Array.from(files || []); if (!files.length) return;
+  if (SAMPLE) { files.forEach(f => G.files.push({ name: keyOf(f.name), size: f.size, at: new Date().toISOString() })); G.files.sort((a, b) => a.name.localeCompare(b.name)); render(); toast('Added (sample only)'); return; }
+  const st = await storage(); let ok = 0;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    if (f.size > 50 * 1048576) { toast(f.name + ' is over 50 MB'); continue; }
+    G.busy = `Uploading ${i + 1} of ${files.length}: ${f.name}`; render();
+    const { error } = await st.upload(keyOf(f.name), f, { upsert: true, contentType: f.type || 'application/octet-stream' });
+    if (error) toast('Couldn’t upload ' + f.name + ': ' + error.message); else ok++;
+  }
+  G.busy = ''; await loadGuides(); render();
+  if (ok) toast(`Uploaded ${ok} file${ok === 1 ? '' : 's'}`);
+}
+async function openDoc(key, download) {
+  if (SAMPLE) { toast('Sample only: upload the real file on ainexbot.com'); return; }
+  const w = download ? null : window.open('', '_blank');           // open now, so the browser doesn't block it
+  const { data, error } = await (await storage()).createSignedUrl(key, 3600, download ? { download: key } : undefined);
+  if (error || !data) { if (w) w.close(); toast('Couldn’t open it: ' + (error ? error.message : 'no link')); return; }
+  if (w) w.location = data.signedUrl; else location.href = data.signedUrl;
+}
+root.addEventListener('input', e => { if (e.target.id === 'gq') { G.q = e.target.value; render(); } });
+root.addEventListener('change', e => { if (e.target.id === 'gfile') uploadFiles(e.target.files); });
+root.addEventListener('click', async e => {
+  const o = e.target.closest('[data-open]'), d = e.target.closest('[data-dl]'), x = e.target.closest('[data-del]');
+  if (o) openDoc(o.dataset.open, false);
+  else if (d) openDoc(d.dataset.dl, true);
+  else if (x) {
+    const key = x.dataset.del;
+    if (!confirm(`Delete “${nice(key)}”? This can’t be undone.`)) return;
+    if (SAMPLE) { G.files = G.files.filter(f => f.name !== key); render(); return; }
+    const { error } = await (await storage()).remove([key]);
+    if (error) { toast('Couldn’t delete: ' + error.message); return; }
+    await loadGuides(); render(); toast('Deleted');
+  }
+});
+['dragenter', 'dragover'].forEach(t => root.addEventListener(t, e => { const z = e.target.closest('#drop'); if (!z) return; e.preventDefault(); z.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => root.addEventListener(t, e => { const z = e.target.closest('#drop'); if (!z) return; e.preventDefault(); z.classList.remove('over'); if (t === 'drop') uploadFiles(e.dataTransfer.files); }));
+addEventListener('hashchange', () => { if (!$('#atabs').hidden) render(); });
 
 start();
 })();
