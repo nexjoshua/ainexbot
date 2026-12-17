@@ -512,12 +512,12 @@ try {
 } catch (e) {}
 })();
 
-/* ---------- USD / AUD switch on the pricing page (reloads so every price redraws) ---------- */
+/* ---------- currency picker on the pricing page (reloads so every price redraws) ---------- */
 (() => {
   const sw = document.querySelector('.curswitch'); if (!sw || !window.AINEX.cur) return;
-  const cur = window.AINEX.cur();
-  sw.querySelectorAll('[data-cur]').forEach(b => {
-    const on = b.dataset.cur === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-    b.addEventListener('click', () => { if (b.dataset.cur === window.AINEX.cur()) return; window.AINEX.setCur(b.dataset.cur); location.reload(); });
-  });
+  const cur = window.AINEX.cur(), C = window.AINEX.CURS, sel = sw.querySelector('.cursel');
+  if (sel) {
+    sel.innerHTML = Object.keys(C).map(k => `<option value="${k}" ${k === cur ? 'selected' : ''}>${k} ${C[k].sym} · ${C[k].name}</option>`).join('');
+    sel.addEventListener('change', () => { window.AINEX.setCur(sel.value); location.reload(); });
+  }
 })();
