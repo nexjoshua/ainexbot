@@ -63,7 +63,7 @@ const IC = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'
 };
 IC.booking = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>';
-IC.bookings = IC.chart; IC.requests = '<path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 8.7l5.4-.8z"/>'; IC.files = IC.folder;
+IC.bookings = IC.chart; IC.requests = '<path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 8.7l5.4-.8z"/>'; IC.files = IC.folder; IC.setup = '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/>';
 
 /* ---------- data ---------- */
 const STAGES = ['New lead', 'Contacted', 'Booked', 'Won'];
@@ -117,10 +117,10 @@ if (CLOUD) save();   // make sure every real account has its workspace saved fro
 /* ---------- navigation ---------- */
 /* GHL style: the agency view and each sub-account get their own menu */
 const ACCT_ROUTES = ['dashboard', 'conversations', 'calendars', 'contacts', 'opportunities', 'reporting'];
-const NAV_LITE = [['§', 'Your business'], ['booking', 'Booking page', 0, 'Free'], ['bookings', 'Bookings & leads'], ['§', 'Work with Ainexbot'], ['project', 'My project'], ['requests', 'Request a build'], ['files', 'Send files'], ['packages', 'Plan & billing'], ['contact', 'Contact us']];
+const NAV_LITE = [['§', 'Your business'], ['setup', 'Setup checklist'], ['booking', 'Booking page', 0, 'Free'], ['bookings', 'Bookings & leads'], ['§', 'Work with Ainexbot'], ['project', 'My project'], ['requests', 'Request a build'], ['files', 'Send files'], ['packages', 'Plan & billing'], ['contact', 'Contact us']];
 const NAV_AGENCY = [...NAV_LITE, ['§', 'Agency'], ['agency', 'Sub-accounts'], ['§', 'Tools'], ['automation', 'Automation', 0, 'Managed'], ['agents', 'AI Agents'], ['work', 'Our work']];
 const NAV_ACCT = [['dashboard', 'Dashboard'], ['conversations', 'Conversations'], ['calendars', 'Calendars'], ['contacts', 'Contacts'], ['opportunities', 'Opportunities'], ['reporting', 'Reporting'], ...NAV_LITE, ['§', 'Automate'], ['automation', 'Automation', 0, 'Managed'], ['agents', 'AI Agents'], ['work', 'Our work']];
-const TITLES = { booking: 'Booking page', bookings: 'Bookings & leads', requests: 'Request a build', files: 'Send files', project: 'My project', agency: 'Sub-accounts', dashboard: 'Dashboard', conversations: 'Conversations', contacts: 'Contacts', opportunities: 'Opportunities', calendars: 'Calendars', reporting: 'Reporting', automation: 'Automation', agents: 'AI Agents', builder: 'Automation', work: 'Our work', packages: 'Plan & billing', contact: 'Contact us' };
+const TITLES = { setup: 'Setup checklist', booking: 'Booking page', bookings: 'Bookings & leads', requests: 'Request a build', files: 'Send files', project: 'My project', agency: 'Sub-accounts', dashboard: 'Dashboard', conversations: 'Conversations', contacts: 'Contacts', opportunities: 'Opportunities', calendars: 'Calendars', reporting: 'Reporting', automation: 'Automation', agents: 'AI Agents', builder: 'Automation', work: 'Our work', packages: 'Plan & billing', contact: 'Contact us' };
 const needsAcct = r => ACCT_ROUTES.includes(r);
 const SAMPLE_TXT = '<span class="sample">Sample data · anything you add is saved on this device</span>';
 const sampleTag = a => (a ? a.sample : S.subs.some(x => x.sample)) ? SAMPLE_TXT : '';
@@ -128,7 +128,8 @@ const sampleTag = a => (a ? a.sample : S.subs.some(x => x.sample)) ? SAMPLE_TXT 
 function renderChrome(r) {
   const active = r === 'builder' ? 'automation' : r;
   const a = acct();
-  $('#nav').innerHTML = (a ? NAV_ACCT : NAV_AGENCY).map(n => n[0] === '§' ? `<p class="navlab">${n[1]}</p>` : `<a href="#${n[0]}" class="${active === n[0] ? 'on' : ''}">${I(IC[n[0]])}${n[1]}${n[3] ? `<span class="pill">${n[3]}</span>` : ''}</a>`).join('');
+  const paid = CLOUD && !/free/i.test(S.user.plan || 'free') && /lite|pro/i.test(S.user.plan || '');
+  $('#nav').innerHTML = (a ? NAV_ACCT : NAV_AGENCY).filter(n => n[0] !== 'setup' || paid).map(n => n[0] === '§' ? `<p class="navlab">${n[1]}</p>` : `<a href="#${n[0]}" class="${active === n[0] ? 'on' : ''}">${I(IC[n[0]])}${n[1]}${n[3] ? `<span class="pill">${n[3]}</span>` : ''}</a>`).join('');
   $('#swPop').hidden = true;
   $('#swAv').textContent = a ? initials(a.name) : 'AG';
   $('#swName').textContent = a ? a.name : 'Agency view';
@@ -514,6 +515,7 @@ function bookingHome() {
       <a class="lite-url" href="${esc(m.bookingUrl)}" target="_blank" rel="noopener">${esc(m.bookingUrl.replace(/^https?:\/\//, ''))}</a>
       <div class="lite-acts">${copyBtn(m.bookingUrl, 'Copy link')}<a class="btn sec" href="${esc(m.bookingUrl)}" target="_blank" rel="noopener">Open</a><a class="btn sec" href="https://wa.me/?text=${share}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn sec" type="button" data-edit-booking>Edit settings</button></div></div>
       <img src="${MASCOT}" alt="" class="lite-bot"></div>
+    ${onbStrip(m.onboarding)}
     <div class="kpis" style="margin-top:16px">
       <div class="card kpi"><span class="lab">${I(IC.packages)}Plan</span><b style="font-size:22px">${esc(m.account.plan)}</b><span class="ch">${free ? '<a href="#packages">Upgrade for unlimited bookings</a>' : 'Thank you for being a client'}</span></div>
       <div class="card kpi"><span class="lab">${I(IC.calendars)}Bookings this month</span><b>${u.month || 0}${u.limit ? `<small class="mute" style="font-size:16px"> / ${u.limit}</small>` : ''}</b>${u.limit ? `<div class="lite-bar"><i style="width:${pct}%"></i></div><span class="ch">${u.month >= u.limit ? 'Limit reached: your page is paused until next month.' : (u.limit - u.month) + ' free bookings left this month'}</span>` : '<span class="ch">No monthly limit</span>'}</div>
@@ -684,6 +686,44 @@ AFTER.project = async () => {
     `<h2 class="lite-h2">Your requests</h2>${reqList(P.requests)}<h2 class="lite-h2">Files you’ve sent</h2>${P.files.length ? `<p class="small">${P.files.length} files · <a href="#files">send more</a></p>` : '<p class="mute">None yet. <a href="#files">Send files</a></p>'}`;
 };
 
+/* ---------- setup checklist (paid plans) ---------- */
+const ONB_GO = { booking: 'Open booking page', files: 'Send files', contact: 'Contact us' };
+function onbStrip(o) {
+  if (!o || !o.total) return '';
+  const pct = Math.round(o.done / o.total * 100), mine = o.items.filter(i => i.owner === 'You' && !i.done).length;
+  return `<a class="card pad lite-onb-strip" href="#setup"><div><b>${o.done === o.total ? 'Setup complete ✓' : 'Your setup: ' + o.done + ' of ' + o.total + ' done'}</b>
+    <span class="mute small">${o.done === o.total ? 'Everything on your ' + esc(o.plan) + ' plan is switched on.' : mine ? mine + (mine === 1 ? ' step needs' : ' steps need') + ' you · see the checklist' : 'We’re finishing the rest for you'}</span></div>
+    <div class="lite-bar big"><i style="width:${pct}%"></i></div></a>`;
+}
+function onbList(o) {
+  if (!o) return `<div class="card pad lite-cta"><h3>Your setup checklist</h3><p class="mute">Your checklist appears as soon as your paid plan is switched on.</p><a class="btn" href="#packages">See plans</a></div>`;
+  const pct = Math.round(o.done / o.total * 100);
+  const row = i => `<li class="${i.done ? 'done' : ''}">
+      ${i.owner === 'You' && !i.auto ? `<button class="lite-chk" type="button" role="checkbox" aria-checked="${i.done}" data-onb="${esc(i.id)}" aria-label="${esc(i.task)}">${i.done ? '✓' : ''}</button>` : `<span class="lite-chk ro" aria-hidden="true">${i.done ? '✓' : ''}</span>`}
+      <div><b>${esc(i.task)}</b>${i.hint && !i.done ? `<span class="mute small">${esc(i.hint)}</span>` : ''}${i.auto && !i.done ? '<span class="mute small">Ticks itself once it’s done.</span>' : ''}</div>
+      ${i.go && !i.done ? `<a class="btn sec" href="#${esc(i.go)}">${ONB_GO[i.go] || 'Open'}</a>` : ''}</li>`;
+  const you = o.items.filter(i => i.owner === 'You'), us = o.items.filter(i => i.owner !== 'You');
+  return `<div class="card pad"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:17px">${esc(o.plan)}</b><span class="tag dark">${o.done} of ${o.total} done</span></div>
+      <div class="lite-bar big"><i style="width:${pct}%"></i></div>${o.done === o.total ? '<p class="lite-ok-t">🎉 You’re all set. Everything on your plan is live.</p>' : ''}</div>
+    <div class="grid2" style="margin-top:16px;align-items:start">
+      <div class="card pad"><h3>Your steps</h3><p class="mute small">Tick each one when it’s done. We get a note when you finish.</p><ul class="lite-onb">${you.map(row).join('')}</ul></div>
+      <div class="card pad"><h3>Ainexbot’s steps</h3><p class="mute small">We tick these as we finish them for you.</p><ul class="lite-onb">${us.map(row).join('')}</ul></div>
+    </div>
+    <p class="mute small" style="margin-top:14px">Stuck on a step? <a href="#contact">Message us</a> and we’ll do it with you.</p>`;
+}
+V.setup = () => `<div class="phead"><div><h1>Setup checklist</h1><p>Everything we need to get your plan fully running. Your steps on the left, ours on the right.</p></div></div><div id="onb">${CLOUD ? loading('Loading your checklist…') : demoBox('Your setup checklist')}</div>`;
+AFTER.setup = async () => {
+  if (!CLOUD) return;
+  try { L.me = await liteApi('me'); } catch (e) { $('#onb').innerHTML = failBox(e, 'setup'); return; }
+  $('#onb').innerHTML = L.me.client ? onbList(L.me.onboarding) : `<div class="card pad lite-cta"><h3>First, create your booking page</h3><p class="mute">It takes about 3 minutes. Your checklist starts right after.</p><a class="btn" href="#booking">Create my booking page</a></div>`;
+};
+async function onbTick(btn) {
+  const done = btn.getAttribute('aria-checked') !== 'true';
+  btn.disabled = true; btn.setAttribute('aria-checked', String(done)); btn.textContent = done ? '✓' : '';
+  try { const r = await liteApi('onboard', { item: btn.dataset.onb, done }); if (L.me) L.me.onboarding = r.onboarding; $('#onb').innerHTML = onbList(r.onboarding); if (done) toast('Nice! Step done.'); }
+  catch (e) { btn.disabled = false; btn.setAttribute('aria-checked', String(!done)); btn.textContent = done ? '' : '✓'; toast(e.message); }
+}
+
 /* ---------- plan request (invoice) ---------- */
 function planDialog(name) {
   const p = PLANS.find(x => x.name === name) || {};
@@ -785,6 +825,7 @@ document.addEventListener('click', e => {
   if (t.dataset.req != null) { const [ty, ti] = t.dataset.req.split('|'); requestDialog(ty, ti); return; }
   if (t.dataset.gal) { e.preventDefault(); document.querySelectorAll('#galTabs a').forEach(a => a.classList.toggle('on', a === t)); $('#gal').innerHTML = galHTML(t.dataset.gal); return; }
   if (t.dataset.planreq) { planDialog(t.dataset.planreq); return; }
+  if (t.dataset.onb) { onbTick(t); return; }
   if (t.dataset.flow) { S.flow = t.dataset.flow; S.btab = 'build'; save(); if (location.hash === '#builder') route(); else location.hash = 'builder'; return; }
   if (t.dataset.thread) { S.thread = t.dataset.thread; save(); if (location.hash === '#conversations') route(); }
   if (t.dataset.range) { S.range = +t.dataset.range; save(); document.querySelectorAll('#ranges button').forEach(b => b.classList.toggle('on', b === t)); drawChart(); }
