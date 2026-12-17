@@ -455,11 +455,11 @@ V.project = () => {
 };
 
 /* ---------- packages ---------- */
-V.packages = () => `<div class="phead"><div><h1>Your plan</h1><p>Free shows your project. Pro adds your leads, bookings, weekly report and 3 automations we run for you, for $59 a month.</p></div></div>
+V.packages = () => `<div class="phead"><div><h1>Your plan</h1><p>Free shows your project. Pro adds your leads, bookings, weekly report and 3 automations we run for you, for ${window.AINEX.money(79)} a month.</p></div></div>
   <div class="plans plans3">${PLANS.map(p => { const mine = S.user.plan === p.name; return `<div class="card plan ${p.hot ? 'hot' : ''}">${p.hot ? '<span class="badge">Most popular</span>' : ''}<h3>${p.name}</h3><span class="mute small">${p.blurb}</span>
-    <div class="price">${p.price}</div><span class="mute small">${p.unit}</span><ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>
+    <div class="price">${window.AINEX.planPrice(p)}${p.monthly ? '<small>/mo</small>' : ''}</div><span class="mute small">${window.AINEX.planUnit(p)}</span><ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>
     ${mine ? `<span class="btn block sec" aria-disabled="true">Your plan</span>` : `<a class="btn block ${p.hot ? 'inv' : 'sec'}" href="#contact" data-pick="${p.name} package">${p.id === 'free' ? 'Switch to Free' : p.cta}</a>`}</div>`; }).join('')}</div>
-  <p class="small mute" style="margin-top:16px">Prices in USD and negotiable: message us. Tools a package needs, such as SMS credits or your own CRM plan, are billed to your account at cost.</p>`;
+  <p class="small mute" style="margin-top:16px">Prices in ${window.AINEX.cur()} and negotiable: message us. Tools a package needs, such as SMS credits or your own CRM plan, are billed to your account at cost.</p>`;
 
 /* ---------- contact ---------- */
 const NEEDS = ['Not sure yet', ...Object.values(FLOWS).map(f => f.name), 'A custom automation', 'A custom AI agent', 'Meta Ads reporting', ...PLANS.map(p => p.name + ' package')];
