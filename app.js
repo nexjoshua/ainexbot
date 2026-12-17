@@ -129,7 +129,7 @@ function renderChrome(r) {
   const active = r === 'builder' ? 'automation' : r;
   const a = acct();
   const paid = CLOUD && !/free/i.test(S.user.plan || 'free') && /lite|pro/i.test(S.user.plan || '');
-  $('#nav').innerHTML = (a ? NAV_ACCT : NAV_AGENCY).filter(n => n[0] !== 'setup' || paid).map(n => n[0] === '§' ? `<p class="navlab">${n[1]}</p>` : `<a href="#${n[0]}" class="${active === n[0] ? 'on' : ''}">${I(IC[n[0]])}${n[1]}${n[3] ? `<span class="pill">${n[3]}</span>` : ''}</a>`).join('');
+  $('#nav').innerHTML = (a ? NAV_ACCT : NAV_AGENCY).filter(n => n[0] !== 'setup' || paid).map(n => n[0] === '§' ? `<p class="navlab">${n[1]}</p>` : `<a href="#${n[0]}" class="${active === n[0] ? 'on' : ''}">${I(IC[n[0]])}${n[1]}${n[3] && !(paid && n[3] === 'Free') ? `<span class="pill">${n[3]}</span>` : ''}</a>`).join('');
   $('#swPop').hidden = true;
   $('#swAv').textContent = a ? initials(a.name) : 'AG';
   $('#swName').textContent = a ? a.name : 'Agency view';
@@ -552,7 +552,7 @@ function wizard(c) {
   const tz = v.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Australia/Sydney';
   const sel = (n, opts, cur, fmt) => `<select class="input" name="${n}">${opts.map(o => `<option value="${o}" ${String(o) === String(cur) ? 'selected' : ''}>${fmt ? fmt(o) : o}</option>`).join('')}</select>`;
   const mins = o => o < 60 ? o + ' min' : (o / 60) + (o === 60 ? ' hour' : ' hours');
-  return `<form class="card pad f lite-wz" id="wz">${c ? '<h3>Edit your booking page</h3>' : `<div class="say" style="padding:0 0 6px"><img src="${MASCOT}" alt=""><div><h3>Let’s set up your free booking page</h3><p class="mute" style="margin:4px 0 0">Takes about 3 minutes. You can change anything later.</p></div></div>`}
+  return `<form class="card pad f lite-wz" id="wz">${c ? '<h3>Edit your booking page</h3>' : `<div class="say" style="padding:0 0 6px"><img src="${MASCOT}" alt=""><div><h3>Let’s set up your ${isFreePlan() ? 'free ' : ''}booking page</h3><p class="mute" style="margin:4px 0 0">Takes about 3 minutes. You can change anything later.</p></div></div>`}
     <div class="lite-step"><span>1</span><b>Your business</b></div>
     <label>Business name<input class="input" name="business" required maxlength="80" value="${esc(v.business || SESSION.biz || '')}"></label>
     <div class="grid2"><label>Phone (shown if a customer needs to call)<input class="input" name="phone" type="tel" value="${esc(v.phone || '')}"></label><label>Address (optional)<input class="input" name="address" value="${esc(v.address || '')}"></label></div>
