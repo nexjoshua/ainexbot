@@ -496,3 +496,6 @@ body:has(.convo) .fab{display:none}
 .lite-ms{display:grid;gap:6px}.lite-ms>div{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--page);font-size:14px}
 .lite-ms i{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid #d4d4d8}.lite-ms .done i{background:#16a34a;border-color:#16a34a}
 .lite-ms .now{font-weight:700;background:var(--blue-soft)}.lite-ms .now i{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.18)}.lite-ms .next{color:var(--mute)}
+
+.plan-note{display:block;margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:var(--soft,#eef6fb);border:1px dashed var(--line,#cfdbe8);font-size:12.5px;line-height:1.4;font-weight:600;color:var(--navy,#13235c)}
+.plan.hot .plan-note{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
