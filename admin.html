@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Ainexbot</title>
+<link rel="icon" href="favicon.ico?v=5">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--page:#f4f5f8;--card:#fff;--ink:#0a0a0a;--ink2:#3f3f46;--mute:#71717a;--line:#e4e4e7;--soft:#f4f4f5;--blue:#2563eb;--sky:#9fd3ea;--navy:#13235c;--green:#16a34a;--amber:#d97706;--red:#dc2626;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(19,35,92,.12)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,select,input{font:inherit}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;height:64px;padding:0 24px;background:#0a0a0a;color:#fff}
+.top img{height:26px}
+.top .pill{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:var(--sky);color:var(--navy);border-radius:999px;padding:3px 10px}
+.top .sp{flex:1}
+.top .upd{font-size:12px;color:#a1a1aa}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:13px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#a1a1aa}
+.btn.dark{background:#18181b;border-color:#27272a;color:#fff}.btn.dark:hover{border-color:#52525b}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.6;cursor:default}
+.ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1320px;margin:0 auto;padding:28px 24px 60px}
+h1{font-size:28px;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);margin:4px 0 22px}
+.note{display:flex;gap:10px;align-items:flex-start;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.kpi{padding:16px 18px}
+.kpi small{display:block;color:var(--mute);font-size:12px;font-weight:600}
+.kpi b{display:block;font-size:30px;letter-spacing:-.03em;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--mute)}
+.kpi span.up{color:var(--green);font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 0}
+.chead h2{font-size:15px;margin:0}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chart{display:block;width:100%;height:230px}
+.feed{list-style:none;margin:0;padding:8px 10px 12px;max-height:290px;overflow:auto}
+.feed li{display:flex;gap:12px;align-items:center;padding:9px 10px;border-radius:10px}
+.feed li:hover{background:var(--soft)}
+.feed .who{flex:1;min-width:0}
+.feed .who b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed .who small{color:var(--mute);font-size:12px}
+.feed time{font-size:12px;color:var(--mute);white-space:nowrap}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none;color:#fff;background:var(--navy)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 20px}
+.tools h2{font-size:15px;margin:0 auto 0 0}
+.search{display:flex;align-items:center;gap:8px;height:36px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;min-width:240px}
+.search input{border:0;outline:0;flex:1;background:none}
+select.f{height:36px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff}
+.tablewrap{overflow-x:auto;border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;min-width:1040px}
+th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:10px 14px;background:#fafafa;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 14px;white-space:nowrap;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fafafa}
+.client{display:flex;gap:12px;align-items:center}
+.client b{display:block}
+.client small{color:var(--mute)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.b-ok{background:#dcfce7;color:#166534}.b-wait{background:#fef3c7;color:#92400e}.b-live{background:#dbeafe;color:#1e40af}.b-g{background:var(--soft);color:var(--ink2)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+td select{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:#fff;font-size:13px}
+.mute{color:var(--mute)}
+.wa{color:var(--green);font-weight:600;text-decoration:none}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+.gate{max-width:520px;margin:12vh auto;padding:36px;text-align:center}
+.gate h1{font-size:24px;margin-bottom:8px}
+.gate p{color:var(--mute);margin:0 0 20px}
+.gate code{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0a0a0a;color:#fff;border-radius:10px;padding:10px 16px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media(max-width:640px){.top{padding:0 14px;gap:8px}.top .upd,.top .hide-sm{display:none}.wrap{padding:20px 14px 50px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.search{min-width:0;flex:1 1 100%}.tools h2{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="index.html" aria-label="Ainexbot home"><img src="assets/logo-white.svg" alt="Ainexbot"></a>
+  <span class="pill">Admin</span>
+  <span class="sp"></span>
+  <span class="upd" id="upd"></span>
+  <button class="btn dark" id="refresh" type="button" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span class="hide-sm">Refresh</span></button>
+  <a class="btn dark hide-sm" href="app.html">Dashboard</a>
+  <button class="btn dark" id="out" type="button" hidden>Sign out</button>
+</header>
+<main class="wrap" id="root"><p class="mute">Loading admin…</p></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const root = $('#root');
+const PLANS = ['Ainexbot Free', 'Ainexbot Pro', 'Ainexbot Pro + AI', 'Care'];
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const D = v => v ? new Date(v) : null;
+const DAY = 864e5;
+const fmt = d => d ? d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+function ago(d) {
+  if (!d) return 'Never';
+  const s = (Date.now() - d) / 1000;
+  if (s < 60) return 'Just now';
+  if (s < 3600) return Math.floor(s / 60) + ' min ago';
+  if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+  if (s < 86400 * 7) return Math.floor(s / 86400) + ' d ago';
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+const initials = u => ((u.name || u.email || '?').trim().split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('') || '?').toUpperCase();
+const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const avatar = u => `<span class="av" style="background:hsl(${hue(u.email)} 45% 32%)">${esc(initials(u))}</span>`;
+function device(ua) {
+  if (!ua) return 'Unknown device';
+  const os = /iPhone|iPad/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'Device';
+  const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+  return br ? `${br} on ${os}` : os;
+}
+const provName = p => ({ email: 'Email', google: 'Google', facebook: 'Facebook' }[p] || (p ? p[0].toUpperCase() + p.slice(1) : 'Email'));
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* sample data, only when real accounts are not switched on (local preview) */
+function sample() {
+  const names = [['Justin Carter', 'CC Electrical & Refrig', 'Ainexbot Pro + AI', 'google'], ['Dean Rae', 'Dean Rae Refrigeration', 'Ainexbot Pro', 'email'], ['Maria Santos', 'MK Sushi Bar', 'Ainexbot Free', 'email'], ['Rudy Alvarez', 'North City Roofing', 'Care', 'google'], ['Aoife Byrne', "Tucker Reilly's", 'Ainexbot Free', 'email'], ['Ravi Patel', 'Dil Farm', 'Ainexbot Pro', 'google'], ['Kenz Reyes', 'Coolbreeze Aircon', 'Ainexbot Free', 'email'], ['Liam Walsh', 'Walsh Plumbing', 'Ainexbot Free', 'email']];
+  const now = Date.now();
+  const users = names.map(([name, biz, plan, provider], i) => {
+    const created = new Date(now - (i * 3.7 + 0.2) * DAY);
+    const last = i === 6 ? null : new Date(now - (i * 0.9 + 0.05) * 3600e3 * (i % 3 ? 9 : 1));
+    return { id: 'u' + i, email: name.split(' ')[0].toLowerCase() + '@' + biz.toLowerCase().replace(/[^a-z]/g, '') + '.com', name, biz, phone: i % 2 ? '+61 4' + (10000000 + i * 1234567) : '', plan, provider, created_at: created.toISOString(), last_sign_in_at: last && last.toISOString(), confirmed: i !== 6, logins: last ? 12 - i : 0, has_workspace: i !== 6 };
+  });
+  const uas = ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Safari/604.1', 'Mozilla/5.0 (Windows NT 10.0) Chrome/131.0 Safari/537.36', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) Chrome/131.0 Safari/537.36', 'Mozilla/5.0 (Linux; Android 14) Chrome/131.0 Mobile Safari/537.36'];
+  const logins = [];
+  users.forEach((u, i) => { for (let k = 0; k < u.logins; k++) logins.push({ at: new Date(now - (k * 2.3 + i * 0.7) * DAY * 0.8 - i * 3600e3).toISOString(), user_id: u.id, email: u.email, name: u.name, user_agent: uas[(i + k) % 4] }); });
+  logins.sort((a, b) => b.at < a.at ? -1 : 1);
+  return { users, logins };
+}
+
+let USERS = [], LOGINS = [], SAMPLE = false;
+const st = { q: '', plan: '', sort: 'new', status: '' };
+
+async function load() {
+  if (!Auth.live) { const s = sample(); USERS = s.users; LOGINS = s.logins; SAMPLE = true; return; }
+  const [u, l] = await Promise.all([Auth.rpc('admin_users'), Auth.rpc('admin_logins', { max_rows: 300 })]);
+  if (u.error) throw new Error(u.error);
+  USERS = u.data || []; LOGINS = l.error ? [] : (l.data || []);
+}
+
+function gate(title, body, btn) {
+  root.innerHTML = `<div class="card gate"><h1>${title}</h1><p>${body}</p>${btn || ''}</div>`;
+}
+
+async function start() {
+  if (Auth.live) {
+    const s = await Auth.session().catch(() => null);
+    if (!s || s.demo) { location.replace('login.html?next=admin.html'); return; }
+    $('#out').hidden = false;
+  }
+  try { await load(); }
+  catch (e) {
+    const m = e.message || '';
+    if (/not authorized/i.test(m)) gate('Admins only', 'This account is not on the admin list. Sign in with your admin email, or add it in Supabase (see <code>admin-setup.sql</code>).', '<a class="btn blue" href="app.html">Go to my dashboard</a>');
+    else if (/could not find|does not exist|schema cache/i.test(m)) gate('One step left', 'The admin functions aren’t in Supabase yet. Open Supabase → SQL Editor, paste <code>admin-setup.sql</code> and click Run. Then refresh this page.', '<button class="btn blue" onclick="location.reload()">Refresh</button>');
+    else gate('Couldn’t load the admin data', esc(m) || 'Please check your connection and try again.', '<button class="btn blue" onclick="location.reload()">Try again</button>');
+    return;
+  }
+  $('#refresh').hidden = false;
+  render();
+  setInterval(() => refresh(true), 60000);
+}
+
+async function refresh(quiet) {
+  const b = $('#refresh'); b.disabled = true;
+  try { await load(); render(); if (!quiet) toast('Updated'); }
+  catch (e) { if (!quiet) toast('Couldn’t refresh: ' + e.message); }
+  b.disabled = false;
+}
+
+function kpis() {
+  const now = Date.now(), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const created = u => +D(u.created_at), last = u => u.last_sign_in_at ? +D(u.last_sign_in_at) : 0;
+  const new7 = USERS.filter(u => now - created(u) < 7 * DAY).length, prev7 = USERS.filter(u => now - created(u) >= 7 * DAY && now - created(u) < 14 * DAY).length;
+  const logins24 = LOGINS.filter(l => now - +D(l.at) < DAY).length;
+  const items = [
+    ['Total accounts', USERS.length, `${USERS.filter(u => u.plan && u.plan !== 'Ainexbot Free').length} on a paid plan`],
+    ['New today', USERS.filter(u => created(u) >= +t0).length, 'since midnight'],
+    ['New this week', new7, new7 >= prev7 ? `<span class="up">▲ ${new7 - prev7}</span> vs last week` : `▼ ${prev7 - new7} vs last week`],
+    ['Signed in (24h)', USERS.filter(u => now - last(u) < DAY).length, `${logins24} sign-in${logins24 === 1 ? '' : 's'}`],
+    ['Active (7 days)', USERS.filter(u => now - last(u) < 7 * DAY).length, `of ${USERS.length} accounts`],
+    ['Awaiting email confirm', USERS.filter(u => !u.confirmed).length, 'haven’t clicked the link']
+  ];
+  return `<div class="kpis">${items.map(([k, v, s]) => `<div class="card kpi"><small>${k}</small><b>${v}</b><span>${s}</span></div>`).join('')}</div>`;
+}
+
+function chart() {
+  const N = 30, W = 760, H = 230, pl = 30, pr = 10, pt = 14, pb = 26;
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const start = +t0 - (N - 1) * DAY;
+  const su = Array(N).fill(0), li = Array(N).fill(0);
+  USERS.forEach(u => { const i = Math.floor((+D(u.created_at) - start) / DAY); if (i >= 0 && i < N) su[i]++; });
+  LOGINS.forEach(l => { const i = Math.floor((+D(l.at) - start) / DAY); if (i >= 0 && i < N) li[i]++; });
+  const max = Math.max(4, ...su, ...li), step = Math.ceil(max / 4);
+  const top = step * 4, cw = (W - pl - pr) / N, bw = Math.max(3, cw / 2 - 2);
+  const y = v => pt + (H - pt - pb) * (1 - v / top);
+  let g = '';
+  for (let k = 0; k <= 4; k++) { const v = k * step; g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#a1a1aa">${v}</text>`; }
+  for (let i = 0; i < N; i++) {
+    const x = pl + i * cw + cw / 2, d = new Date(start + i * DAY);
+    const lab = d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    g += `<rect x="${x - bw - 1}" y="${y(su[i])}" width="${bw}" height="${Math.max(0, H - pb - y(su[i]))}" rx="2" fill="#13235c"><title>${lab}: ${su[i]} new account${su[i] === 1 ? '' : 's'}</title></rect>`;
+    g += `<rect x="${x + 1}" y="${y(li[i])}" width="${bw}" height="${Math.max(0, H - pb - y(li[i]))}" rx="2" fill="#9fd3ea"><title>${lab}: ${li[i]} sign-in${li[i] === 1 ? '' : 's'}</title></rect>`;
+    if (i % 5 === 4 || i === N - 1) g += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#a1a1aa">${i === N - 1 ? 'Today' : lab}</text>`;
+  }
+  return `<div class="card"><div class="chead"><h2>Last 30 days</h2><div class="legend"><span><i style="background:#13235c"></i>New accounts</span><span><i style="background:#9fd3ea"></i>Sign-ins</span></div></div><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="New accounts and sign-ins per day for the last 30 days">${g}</svg></div>`;
+}
+
+function feed() {
+  const rows = LOGINS.slice(0, 40);
+  return `<div class="card"><div class="chead"><h2>Recent sign-ins</h2><span class="mute" style="font-size:12px">${LOGINS.length ? 'Newest first' : ''}</span></div>
+  ${rows.length ? `<ul class="feed">${rows.map(l => `<li>${avatar(l)}<span class="who"><b>${esc(l.name || l.email)}</b><small>${esc(device(l.user_agent))}</small></span><time datetime="${esc(l.at)}" title="${esc(fmt(D(l.at)))}">${ago(D(l.at))}</time></li>`).join('')}</ul>` : `<div class="empty">No sign-ins logged yet. They appear here from the moment <code>admin-setup.sql</code> was run.</div>`}</div>`;
+}
+
+function rows() {
+  const q = st.q.trim().toLowerCase(), now = Date.now();
+  let list = USERS.filter(u => (!q || [u.name, u.email, u.biz, u.phone].join(' ').toLowerCase().includes(q)) && (!st.plan || u.plan === st.plan)
+    && (!st.status || (st.status === 'pending' ? !u.confirmed : st.status === 'active' ? u.last_sign_in_at && now - +D(u.last_sign_in_at) < 7 * DAY : st.status === 'never' ? !u.last_sign_in_at : true)));
+  const by = { new: (a, b) => +D(b.created_at) - +D(a.created_at), old: (a, b) => +D(a.created_at) - +D(b.created_at), active: (a, b) => (+D(b.last_sign_in_at) || 0) - (+D(a.last_sign_in_at) || 0), name: (a, b) => (a.name || a.email).localeCompare(b.name || b.email), logins: (a, b) => (b.logins || 0) - (a.logins || 0) }[st.sort];
+  return list.sort(by);
+}
+
+function status(u) {
+  const now = Date.now(), last = u.last_sign_in_at ? +D(u.last_sign_in_at) : 0;
+  if (!u.confirmed) return '<span class="badge b-wait"><i class="dot"></i>Awaiting confirm</span>';
+  if (last && now - last < 30 * 60e3) return '<span class="badge b-live"><i class="dot"></i>Signed in just now</span>';
+  if (last && now - last < 7 * DAY) return '<span class="badge b-ok"><i class="dot"></i>Active</span>';
+  if (!last) return '<span class="badge b-g">Never signed in</span>';
+  return '<span class="badge b-g">Inactive</span>';
+}
+
+function table() {
+  const list = rows();
+  const wa = p => { const d = String(p || '').replace(/[^\d+]/g, ''); return d.replace('+', '').length >= 8 ? `<a class="wa" href="https://wa.me/${esc(d.replace('+', ''))}" target="_blank" rel="noopener">${esc(p)}</a>` : (p ? esc(p) : '<span class="mute">—</span>'); };
+  const body = list.length ? list.map(u => `<tr>
+    <td><div class="client">${avatar(u)}<span><b>${esc(u.name || '(no name)')}</b><small>${esc(u.email)}</small></span></div></td>
+    <td style="white-space:normal;min-width:140px">${u.biz ? esc(u.biz) : '<span class="mute">—</span>'}</td>
+    <td>${wa(u.phone)}</td>
+    <td><select data-plan="${esc(u.id)}" aria-label="Plan for ${esc(u.email)}">${[...new Set([...PLANS, u.plan])].map(p => `<option ${p === u.plan ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></td>
+    <td>${esc(provName(u.provider))}</td>
+    <td title="${esc(fmt(D(u.created_at)))}">${ago(D(u.created_at))}</td>
+    <td title="${esc(fmt(D(u.last_sign_in_at)))}">${ago(D(u.last_sign_in_at))}</td>
+    <td style="font-variant-numeric:tabular-nums">${u.logins || 0}</td>
+    <td>${status(u)}</td>
+    <td><a class="btn" href="mailto:${esc(u.email)}" title="Email ${esc(u.email)}" aria-label="Email ${esc(u.email)}"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a></td>
+  </tr>`).join('') : `<tr><td colspan="10" class="empty">${USERS.length ? 'No clients match your filters.' : 'No accounts yet. New sign-ups will show up here.'}</td></tr>`;
+  return `<div class="card">
+   <div class="tools"><h2>Clients <span class="mute" style="font-weight:500">(${list.length}${list.length !== USERS.length ? ' of ' + USERS.length : ''})</span></h2>
+    <label class="search"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search name, email, business, phone" value="${esc(st.q)}" aria-label="Search clients"></label>
+    <select class="f" id="fplan" aria-label="Filter by plan"><option value="">All plans</option>${PLANS.map(p => `<option ${st.plan === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+    <select class="f" id="fstatus" aria-label="Filter by status">${[['', 'Any status'], ['active', 'Active this week'], ['never', 'Never signed in'], ['pending', 'Awaiting confirm']].map(([v, n]) => `<option value="${v}" ${st.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <select class="f" id="fsort" aria-label="Sort">${[['new', 'Newest first'], ['old', 'Oldest first'], ['active', 'Last sign-in'], ['logins', 'Most sign-ins'], ['name', 'Name A–Z']].map(([v, n]) => `<option value="${v}" ${st.sort === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <button class="btn" id="csv" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>Export CSV</button>
+   </div>
+   <div class="tablewrap"><table><thead><tr><th>Client</th><th>Business</th><th>Phone</th><th>Plan</th><th>Signed up with</th><th>Joined</th><th>Last sign-in</th><th>Sign-ins</th><th>Status</th><th></th></tr></thead><tbody id="tbody">${body}</tbody></table></div></div>`;
+}
+
+function render() {
+  const focus = document.activeElement && document.activeElement.id === 'q' ? document.activeElement.selectionStart : null;
+  root.innerHTML = `<h1>Clients &amp; sign-ins</h1><p class="sub">Everyone who created an account, and who signed in recently.</p>
+   ${SAMPLE ? '<div class="note"><b>Sample data.</b> This preview uses made-up clients because real accounts aren’t switched on here. On ainexbot.com you’ll see your real users.</div>' : ''}
+   ${kpis()}<div class="grid2">${chart()}${feed()}</div>${table()}`;
+  $('#upd').textContent = 'Updated ' + new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  if (focus !== null) { const q = $('#q'); q.focus(); q.setSelectionRange(focus, focus); }
+}
+
+root.addEventListener('input', e => { if (e.target.id === 'q') { st.q = e.target.value; render(); } });
+root.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'fplan') { st.plan = t.value; render(); }
+  else if (t.id === 'fstatus') { st.status = t.value; render(); }
+  else if (t.id === 'fsort') { st.sort = t.value; render(); }
+  else if (t.dataset.plan) {
+    const u = USERS.find(x => x.id === t.dataset.plan); if (!u) return;
+    const was = u.plan, now = t.value;
+    if (!confirm(`Change ${u.name || u.email} from ${was} to ${now}?`)) { t.value = was; return; }
+    if (SAMPLE) { u.plan = now; render(); toast('Plan changed (sample only)'); return; }
+    t.disabled = true;
+    const r = await Auth.rpc('admin_set_plan', { target: u.id, new_plan: now });
+    if (r.error) { t.value = was; t.disabled = false; toast('Couldn’t change the plan: ' + r.error); return; }
+    u.plan = now; render(); toast('Plan updated. They’ll see it next time they open the dashboard.');
+  }
+});
+root.addEventListener('click', e => {
+  if (!e.target.closest('#csv')) return;
+  const cols = ['name', 'email', 'biz', 'phone', 'plan', 'provider', 'created_at', 'last_sign_in_at', 'logins', 'confirmed'];
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const csv = [cols.join(','), ...rows().map(u => cols.map(c => q(u[c])).join(','))].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+  a.download = 'ainexbot-clients-' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('#refresh').addEventListener('click', () => refresh(false));
+$('#out').addEventListener('click', e => { e.target.disabled = true; Auth.signOut().finally(() => location.replace('login.html')); });
+
+start();
+})();
+</script>
+</body>
+</html>
