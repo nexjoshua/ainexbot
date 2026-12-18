@@ -40,9 +40,9 @@
 .light .s-foot{color:#a1a1aa}
 .s-foot img{height:1.8cqw}
 .gold{color:var(--gold)}.light .gold{color:#b45309}
-.f{opacity:0;transform:translateY(1.4cqw);transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1)}
-.f.in{opacity:1;transform:none}
-.f.pop{transform:scale(.85)}.f.pop.in{transform:none}
+.slide .f{opacity:0;transform:translateY(1.4cqw);transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.slide .f.in{opacity:1;transform:none}
+.slide .f.pop{transform:scale(.85)}.slide .f.pop.in{transform:none}
 
 /* mascot */
 .bot{position:absolute;right:5cqw;bottom:5cqw;width:16cqw;height:16cqw;border-radius:50%;background:#fff;border:.45cqw solid var(--gold);box-shadow:0 2cqw 4cqw -1cqw rgba(0,0,0,.45);overflow:hidden;animation:bob 3.2s ease-in-out infinite}
