@@ -423,11 +423,67 @@ function onbKey(e) {
   else if (/^[1-4]$/.test(k) && e.altKey) { O.lvl = +k - 1; O.ph = 0; store.set('obLvl', O.lvl); onboarding(root, ctx); }
 }
 
+
+/* =========================================================
+   CHATBOTS TAB: who can use the Bot Studio, and Meta connections
+   ========================================================= */
+const BOTS = { list: null, err: '', loading: false };
+const SAMPLE_BOTS = () => ({ bots: [
+  { client_id: 'mk-sushi', business: 'MK Sushi Bar', email: 'kim@mksushi.ph', plan: 'Ainexbot Pro + AI', allowed: 'auto', access: true, name: 'Miko', level: 100, page_id: '104928374651234', ig_id: '17841400000000001', on: true, chats: 38, cost: 0.42 },
+  { client_id: 'coolbreeze', business: 'Coolbreeze Aircon', email: 'dean@coolbreeze.au', plan: 'Ainexbot Pro', allowed: 'auto', access: true, name: 'Breezy', level: 50, page_id: '', ig_id: '', on: false, chats: 0, cost: 0 },
+  { client_id: 'hana', business: 'Hana Salon', email: 'hana@salon.ph', plan: 'Ainexbot Lite', allowed: 'on', access: true, name: '', level: 0, page_id: '', ig_id: '', on: false, chats: 0, cost: 0 },
+  { client_id: 'bright', business: 'Bright Smiles Dental', email: 'ops@brightsmiles.com', plan: 'Ainexbot Free', allowed: 'auto', access: false, name: '', level: 0, page_id: '', ig_id: '', on: false, chats: 0, cost: 0 }] });
+async function botsLoad() {
+  if (BOTS.loading) return; BOTS.loading = true; BOTS.err = '';
+  try { BOTS.list = (ctx.sample ? SAMPLE_BOTS() : await ctx.lite('adminBots')).bots; } catch (e) { BOTS.err = e.message; }
+  BOTS.loading = false; bots(root, ctx);
+}
+function bots(r, c) {
+  root = r; ctx = c;
+  if (!BOTS.list && !BOTS.err && !BOTS.loading) botsLoad();
+  const L = BOTS.list || [], live = L.filter(b => b.on).length, open = L.filter(b => b.access).length, cost = L.reduce((a, b) => a + (+b.cost || 0), 0);
+  root.innerHTML = `<h1>Chatbots</h1><p class="sub">Who can open the Bot Studio, and which Facebook Pages and Instagram accounts are connected. <b>Auto</b> opens it for Pro and Pro + AI as soon as they pay. <b>On</b> or <b>Off</b> overrides the plan.</p>
+    ${c.sample ? '<div class="note"><b>Sample data.</b> On ainexbot.com you’ll see your real clients.</div>' : ''}
+    ${BOTS.err ? `<div class="card gate"><h2>Couldn’t load chatbots</h2><p class="mute">${c.esc(BOTS.err)}</p><button class="btn" type="button" id="bots-retry">Try again</button></div>` : ''}
+    ${!BOTS.list && !BOTS.err ? '<div class="card" style="padding:20px">Loading chatbots…</div>' : ''}
+    ${BOTS.list ? `<div class="kpis"><div class="card kpi"><small>Studio open</small><b>${open}</b><span>clients can teach a bot</span></div><div class="card kpi"><small>Live bots</small><b>${live}</b><span>answering on Meta</span></div><div class="card kpi"><small>Chats (30 days)</small><b>${L.reduce((a, b) => a + (+b.chats || 0), 0)}</b><span>all clients</span></div><div class="card kpi"><small>Claude cost (30 days)</small><b>$${cost.toFixed(2)}</b><span>estimate</span></div></div>
+    <div class="card"><div class="tools"><h2>Clients <span class="mute" style="font-weight:500">(${L.length})</span></h2><a class="btn" href="bot.html?demo=1" target="_blank" rel="noopener">Preview the Bot Studio ↗</a></div>
+    <div class="tablewrap"><table><thead><tr><th>Client</th><th>Plan</th><th>Studio</th><th>Bot</th><th>Facebook Page ID</th><th>Instagram ID</th><th>Live</th><th>Chats</th><th></th></tr></thead><tbody>
+    ${L.length ? L.map(b => `<tr data-bot="${c.esc(b.client_id)}"><td><div class="client"><span><b>${c.esc(b.business || '—')}</b><small>${c.esc(b.email)}</small></span></div></td>
+      <td>${c.esc(String(b.plan).replace(/^Ainexbot /, ''))}</td>
+      <td><select class="f" data-f="allowed" aria-label="Studio access">${[['auto', 'Auto (plan)'], ['on', 'On'], ['off', 'Off']].map(([v, n]) => `<option value="${v}" ${b.allowed === v ? 'selected' : ''}>${n}</option>`).join('')}</select><br><span class="badge ${b.access ? 'b-ok' : 'b-g'}" style="margin-top:4px">${b.access ? 'Open' : 'Locked'}</span></td>
+      <td style="min-width:130px"><div>${b.name ? `<b>${c.esc(b.name)}</b>` : '<span class="mute">Not named</span>'}</div><div class="pbar" style="display:block;width:110px;margin:5px 0 2px" title="Training ${b.level}%"><i style="width:${b.level}%"></i></div><small class="mute">${b.level}% trained</small></td>
+      <td><input class="f" data-f="page_id" value="${c.esc(b.page_id)}" placeholder="e.g. 1049283746…" inputmode="numeric" style="width:150px"></td>
+      <td><input class="f" data-f="ig_id" value="${c.esc(b.ig_id)}" placeholder="e.g. 178414…" inputmode="numeric" style="width:150px"></td>
+      <td><label style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" data-f="on" ${b.on ? 'checked' : ''}> ${b.on ? 'On' : 'Off'}</label></td>
+      <td>${b.chats || 0}<br><small class="mute">$${(+b.cost || 0).toFixed(2)}</small></td>
+      <td><button class="btn blue" type="button" data-botsave="${c.esc(b.client_id)}">Save</button></td></tr>`).join('') : '<tr><td colspan="9" class="empty">No clients yet.</td></tr>'}
+    </tbody></table></div></div>
+    <div class="card" style="padding:18px 20px;margin-top:16px"><h2 style="margin-top:0">Connecting a client’s Page</h2><ol style="margin:0;padding-left:20px;line-height:1.8">
+      <li>The client adds your Business ID <code>1715065170003031</code> as a <b>Partner</b> with access to their Page and Instagram, and turns on <b>Allow access to messages</b> in Instagram.</li>
+      <li>In your Meta app, generate their Page token and add it in Apps Script → Script properties as <code>PAGE_TOKEN_&lt;Page ID&gt;</code>.</li>
+      <li>Paste the Page ID and Instagram ID here, tick <b>Live</b>, and click <b>Save</b>. They see “Live” in their Bot Studio.</li></ol></div>` : ''}`;
+}
+async function botSave(btn) {
+  const tr = btn.closest('tr'), id = btn.dataset.botsave, v = k => tr.querySelector(`[data-f="${k}"]`);
+  const d = { client_id: id, allowed: v('allowed').value, page_id: v('page_id').value.trim(), ig_id: v('ig_id').value.trim(), on: v('on').checked };
+  if ((d.page_id && !/^\d{5,25}$/.test(d.page_id)) || (d.ig_id && !/^\d{5,25}$/.test(d.ig_id))) { ctx.toast('Page and Instagram IDs are numbers only'); return; }
+  if (d.on && !d.page_id && !d.ig_id) { ctx.toast('Add a Page or Instagram ID before switching it on'); return; }
+  btn.disabled = true;
+  try {
+    if (ctx.sample) { const b = BOTS.list.find(x => x.client_id === id); Object.assign(b, d, { access: d.allowed === 'on' || (d.allowed === 'auto' && /\bpro\b/i.test(b.plan)) }); ctx.toast('Saved (sample only)'); }
+    else { BOTS.list = (await ctx.lite('adminBotSet', d)).bots; ctx.toast('Saved'); }
+    bots(root, ctx);
+  } catch (e) { ctx.toast(e.message); btn.disabled = false; }
+}
+
 /* ---------- wiring (admin.html calls these) ---------- */
 function stop() { clearInterval(O.timer); O.play = false; clearInterval(O.typing); document.body.classList.remove('rec'); }
 window.AdminStudio = {
-  present, onboarding, stop,
-  click(tab, e) { return tab === 'present' ? presentClick(e) : tab === 'onboarding' ? onbClick(e) : false; },
+  present, onboarding, stop, bots, reloadBots() { BOTS.list = null; BOTS.err = ''; bots(root, ctx); },
+  click(tab, e) {
+    if (tab === 'bots') { const b = e.target.closest('[data-botsave]'); if (b) { botSave(b); return true; } if (e.target.closest('#bots-retry')) { BOTS.err = ''; botsLoad(); return true; } return false; }
+    return tab === 'present' ? presentClick(e) : tab === 'onboarding' ? onbClick(e) : false; },
   key(tab, e) {
     if (e.target.closest && e.target.closest('input,select,textarea')) return;
     if (e.metaKey || e.ctrlKey) return;
