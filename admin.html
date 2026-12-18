@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin-studio.css?v=1">
+<link rel="stylesheet" href="admin-studio.css?v=2">
 <style>
 :root{--page:#f4f5f8;--card:#fff;--ink:#0a0a0a;--ink2:#3f3f46;--mute:#71717a;--line:#e4e4e7;--soft:#f4f4f5;--blue:#2563eb;--sky:#9fd3ea;--navy:#13235c;--green:#16a34a;--amber:#d97706;--red:#dc2626;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(19,35,92,.12)}
 *{box-sizing:border-box}
@@ -121,7 +121,7 @@ td select{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8
 <header class="top">
   <a href="index.html" aria-label="Ainexbot home"><img src="assets/logo-white.svg" alt="Ainexbot"></a>
   <span class="pill">Admin</span>
-  <nav class="atabs" id="atabs" hidden><a href="#overview" data-tab="overview">Overview</a><a href="#clients" data-tab="clients">Sign-ins</a><a href="#invoices" data-tab="invoices">Invoices</a><a href="#present" data-tab="present">Present</a><a href="#onboarding" data-tab="onboarding">Onboarding</a><a href="#guides" data-tab="guides">Guides</a></nav>
+  <nav class="atabs" id="atabs" hidden><a href="#overview" data-tab="overview">Overview</a><a href="#clients" data-tab="clients">Sign-ins</a><a href="#invoices" data-tab="invoices">Invoices</a><a href="#present" data-tab="present">Present</a><a href="#onboarding" data-tab="onboarding">Onboarding</a><a href="#bots" data-tab="bots">Chatbots</a><a href="#guides" data-tab="guides">Guides</a></nav>
   <span class="sp"></span>
   <span class="upd" id="upd"></span>
   <button class="btn dark" id="refresh" type="button" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span class="hide-sm">Refresh</span></button>
@@ -134,7 +134,7 @@ td select{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8
 <script src="config.js"></script>
 <script src="auth.js"></script>
 <script src="data.js"></script>
-<script src="admin-studio.js?v=1"></script>
+<script src="admin-studio.js?v=2"></script>
 <script>
 (() => {
 'use strict';
@@ -218,6 +218,7 @@ async function start() {
 async function refresh(quiet) {
   const b = $('#refresh'); b.disabled = true;
   if (tab() === 'present') { render(); b.disabled = false; return; }
+  if (tab() === 'bots') { window.AdminStudio && AdminStudio.reloadBots(); b.disabled = false; return; }
   if (tab() === 'onboarding') { B.data = null; await loadBiz(true); render(); b.disabled = false; if (!quiet) toast('Updated'); return; }
   if (tab() === 'guides') { await loadGuides(); render(); b.disabled = false; if (!quiet) toast('Updated'); return; }
   if (tab() === 'overview' || tab() === 'invoices') { B.data = null; await loadBiz(true); b.disabled = false; if (!quiet) toast(B.err ? 'Couldn’t refresh: ' + B.err : 'Updated'); return; }
@@ -313,14 +314,15 @@ function table() {
    <div class="tablewrap"><table><thead><tr><th>Client</th><th>Business</th><th>Phone</th><th>Plan</th><th>Signed up with</th><th>Joined</th><th>Last sign-in</th><th>Sign-ins</th><th>Status</th><th></th></tr></thead><tbody id="tbody">${body}</tbody></table></div></div>`;
 }
 
-const tab = () => { const h = location.hash.slice(1); return ['overview', 'clients', 'invoices', 'present', 'onboarding', 'guides'].indexOf(h) > -1 ? h : 'overview'; };
-const studioCtx = () => ({ esc, toast, biz: () => B, loadBiz, sample: SAMPLE });
+const tab = () => { const h = location.hash.slice(1); return ['overview', 'clients', 'invoices', 'present', 'onboarding', 'bots', 'guides'].indexOf(h) > -1 ? h : 'overview'; };
+const studioCtx = () => ({ esc, toast, biz: () => B, loadBiz, lite, sample: SAMPLE });
 function render() {
   document.querySelectorAll('#atabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab()));
   const S = window.AdminStudio;
   if (S && tab() === 'present') return S.present(root, studioCtx());
   if (S && tab() === 'onboarding') return S.onboarding(root, studioCtx());
-  if (!S && (tab() === 'present' || tab() === 'onboarding')) { root.innerHTML = '<div class="card gate"><h1>One file missing</h1><p>Upload <code>admin-studio.js</code> and <code>admin-studio.css</code> to the main folder of the ainexbot repo on GitHub, wait a minute, then hard refresh (Cmd + Shift + R).</p><button class="btn blue" onclick="location.reload()">Refresh</button></div>'; return; }
+  if (S && tab() === 'bots') { S.stop(); return S.bots(root, studioCtx()); }
+  if (!S && (tab() === 'present' || tab() === 'onboarding' || tab() === 'bots')) { root.innerHTML = '<div class="card gate"><h1>One file missing</h1><p>Upload <code>admin-studio.js</code> and <code>admin-studio.css</code> to the main folder of the ainexbot repo on GitHub, wait a minute, then hard refresh (Cmd + Shift + R).</p><button class="btn blue" onclick="location.reload()">Refresh</button></div>'; return; }
   if (S) S.stop();
   if (tab() === 'guides') return renderGuides();
   if (tab() === 'overview') return renderOverview();
