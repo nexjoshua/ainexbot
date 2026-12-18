@@ -42,7 +42,7 @@ async function api(action, data) {
 }
 
 const DEMO_STATE = {
-  access: { ok: Q.get('demo') !== 'locked', mode: 'auto', why: Q.get('demo') === 'locked' ? 'Part of Pro and Pro + AI' : 'Included in your Pro + AI plan' }, plan: 'Ainexbot Pro + AI',
+  access: { ok: Q.get('demo') !== 'locked', mode: 'auto', why: Q.get('demo') === 'locked' ? 'Part of Lite, Pro, Pro + AI and Elite' : 'Included in your Pro + AI plan' }, plan: 'Ainexbot Pro + AI',
   business: { name: 'MK Sushi Bar', hours: 'Mon-Sun 10:00-21:00', services: 'Dine-in, Takeout, Party trays', address: 'Taytay, Rizal', phone: '0917 000 0000', booking: 'https://ainexbot.com/book.html?client=mk-sushi' },
   config: { identity: { color: '#5eead4', language: 'auto' }, voice: { warmth: 4, formality: 2, length: 2, emoji: 1, po: true }, knowledge: { faqs: [] }, examples: [], rules: { booking: true, leads: true, followup: true } },
   level: { done: {}, pct: 0 }, live: { messenger: false, instagram: false, on: false }, stats: { chats: 0, leads: 0, bookings: 0 }, ready: true
@@ -263,7 +263,7 @@ const VIEWS = {
     `<div class="pairs" id="pairs">${(S.cfg.examples || []).map((e, n) => pairHtml('ex', n, e.c, e.r)).join('') || '<p class="hint" id="pairsEmpty">No examples yet. Tap a chip above to start.</p>'}</div>` +
     `<button class="btn ghost small" type="button" data-add="ex">+ Add an example</button><small class="hint">Aim for 5 to 20. I learn your style, not just the words.</small>` + teachBar(),
   rules: i => head(i, 'My rules', 'What I’m allowed to do, and when to call a person.') +
-    tg('rules.booking', 'Book appointments and reservations', 'I check your real free times and book them in') +
+    (S.data.tier === 'lite' ? `<div class="toggle locked" aria-disabled="true"><div><b>Book appointments and reservations <span class="pro-pill">Pro</span></b><small>On Lite I share your booking link. Upgrade to Pro and I book them in the chat myself. <a href="app.html#packages">See Pro</a></small></div><span class="sw2"></span></div>` : tg('rules.booking', 'Book appointments and reservations', 'I check your real free times and book them in')) +
     tg('rules.leads', 'Save leads', 'I get their name and mobile number and add them to your leads') +
     tg('rules.followup', 'Follow up once', 'If they go quiet, one friendly nudge a few hours later') +
     field('rules.handover_when', 'Call a person when…', { area: 1, rows: 2, max: 800, ph: 'Big party orders over 30 pax, complaints, refunds, custom requests' }) +
@@ -281,7 +281,7 @@ const VIEWS = {
     return head(i, 'Go live', conn ? `${esc(botName())} answers your customers on Messenger and Instagram.` : `Once your Page is connected, ${esc(botName())} answers every message, day and night.`) +
     `<div class="lv"><div><b><span class="dotc ${L.messenger ? 'ok' : ''}"></span>Messenger</b><small>${L.messenger ? 'Connected' : 'Not connected yet'}</small></div><div><b><span class="dotc ${L.instagram ? 'ok' : ''}"></span>Instagram</b><small>${L.instagram ? 'Connected' : 'Not connected yet'}</small></div></div>` +
     (conn ? `<div class="toggle ${L.on ? 'on' : ''}" data-live role="switch" aria-checked="${!!L.on}" tabindex="0"><div><b>${L.on ? esc(botName()) + ' is answering' : esc(botName()) + ' is paused'}</b><small>${L.on ? 'Turn off to reply to everyone yourself' : 'Turn on to let ' + esc(botName()) + ' reply again'}</small></div><span class="sw2"></span></div>
-      <div class="stats3"><div><b>${st.chats || 0}</b><small>chats (30 days)</small></div><div><b>${st.leads || 0}</b><small>leads saved</small></div><div><b>${st.bookings || 0}</b><small>bookings</small></div></div>`
+      ${S.data.cap ? `<p class="hint">Lite plan: ${S.data.cap.used} of ${S.data.cap.limit} chats used this month. <a href="app.html#packages">Unlimited on Pro</a></p>` : ''}<div class="stats3"><div><b>${st.chats || 0}</b><small>chats (30 days)</small></div><div><b>${st.leads || 0}</b><small>leads saved</small></div><div><b>${st.bookings || 0}</b><small>bookings</small></div></div>`
     : `<ol class="steps"><li><b>Finish your lessons</b> and test ${esc(botName())} until you love the replies.</li>
       <li>In <b>Meta Business Suite → Settings → Partners</b>, add Ainexbot’s Business ID <code>1715065170003031</code> and give access to your Page and Instagram.</li>
       <li>In the <b>Instagram app → Settings → Messages → Connected tools</b>, turn on <b>Allow access to messages</b>.</li>
@@ -431,7 +431,7 @@ function lockScreen(d) {
     ? `<div class="box"><div class="bs-kick">One step first</div><h1>Set up your booking page</h1><p>Your bot learns your business from it: name, services and hours. It takes 3 minutes.</p><div class="acts"><a class="btn teach" href="app.html#booking">Set up my booking page</a></div></div>`
     : `<div class="box"><div class="bs-kick">${esc(d.access.why)}</div><h1>Meet your AI chatbot</h1><p>It answers every Messenger and Instagram message in your voice, day and night, and books customers in.</p>
       <ul><li>Replies in English, Tagalog or Taglish, like your team</li><li>Knows your prices, so it never guesses</li><li>Books appointments and saves every lead</li><li>Calls you in when a person is needed</li></ul>
-      <div class="acts"><a class="btn teach" href="app.html#packages">See Pro plans</a><a class="btn ghost" href="${wa}" target="_blank" rel="noopener">Ask Joshua</a></div></div>`;
+      <div class="acts"><a class="btn teach" href="app.html#packages">See plans</a><a class="btn ghost" href="${wa}" target="_blank" rel="noopener">Ask Joshua</a></div></div>`;
 }
 
 function normal(c) {
