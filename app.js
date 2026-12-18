@@ -58,6 +58,8 @@ const IC = {
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
   send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
+  archive: '<path d="M3 4h18v4H3zM5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>',
   book: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 8h8M8 12h6"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'
@@ -246,16 +248,18 @@ async function cvOpen(id, quiet) {
 }
 function cvRender() {
   const box = $('#cv'); if (!box) return;
-  const list = (CV.list || []).filter(t => (CV.f === 'all' || (CV.f === 'you' && t.paused) || (CV.f === 'booked' && (t.booked || t.lead))) && (!CV.q || (t.name + ' ' + t.last).toLowerCase().includes(CV.q)));
+  const list = (CV.list || []).filter(t => (CV.f === 'archived' ? t.archived : !t.archived && (CV.f === 'all' || (CV.f === 'you' && t.paused) || (CV.f === 'booked' && (t.booked || t.lead)))) && (!CV.q || (t.name + ' ' + t.last).toLowerCase().includes(CV.q)));
   const cur = (CV.list || []).find(t => t.thread === CV.cur), bot = esc(CV.meta && CV.meta.botName || 'AI');
   if (!CV.list.length) { box.innerHTML = `<div class="card pad cv-empty"><img src="${MASCOT}" alt="" class="lite-bot"><div><h3>No conversations yet</h3><p class="mute">${CV.meta && CV.meta.live ? 'Your bot is live. When customers message your Page or Instagram, the chats show up here.' : 'Your bot isn’t live yet. Finish teaching it in the Bot Studio and Ainexbot will connect your Page.'}</p><a class="btn" href="bot.html">Open the Bot Studio</a></div></div>`; return; }
-  const n = k => CV.list.filter(t => k === 'you' ? t.paused : (t.booked || t.lead)).length;
+  const n = k => CV.list.filter(t => k === 'archived' ? t.archived : !t.archived && (k === 'all' || (k === 'you' ? t.paused : (t.booked || t.lead)))).length;
   box.innerHTML = `<div class="card convo cv">
-    <div class="lst"><div class="lsth cv-h"><div class="cv-tabs" role="tablist">${[['all', 'All', CV.list.length], ['you', 'Needs you', n('you')], ['booked', 'Leads', n('booked')]].map(([k, l, c]) => `<button type="button" role="tab" aria-selected="${CV.f === k}" class="${CV.f === k ? 'on' : ''}" data-cvf="${k}">${l}<i>${c}</i></button>`).join('')}</div>
+    <div class="lst"><div class="lsth cv-h"><div class="cv-tabs" role="tablist">${[['all', 'All', n('all')], ['you', 'Needs you', n('you')], ['booked', 'Leads', n('booked')], ['archived', 'Archived', n('archived')]].map(([k, l, c]) => `<button type="button" role="tab" aria-selected="${CV.f === k}" class="${CV.f === k ? 'on' : ''}" data-cvf="${k}">${l}<i>${c}</i></button>`).join('')}</div>
       <input class="input" id="cvQ" type="search" placeholder="Search chats" value="${esc(CV.q)}" aria-label="Search chats"></div>
       ${list.map(t => `<button type="button" data-bt="${esc(t.thread)}" class="${t.thread === CV.cur ? 'on' : ''}"><span class="who"><span class="av ${t.channel}">${esc(initials(t.name))}</span></span><div style="min-width:0;flex:1"><div class="cv-row"><b>${esc(t.name)}</b><span class="small mute">${cvWhen(t.at)}</span></div><p>${t.lastRole === 'bot' ? bot + ': ' : t.lastRole === 'human' ? 'You: ' : ''}${esc(t.last)}</p><div class="cv-tags">${cvChan(t.channel)}${cvTags(t)}</div></div></button>`).join('') || '<p class="mute" style="padding:16px">No chats match.</p>'}</div>
     <div class="thread">${cur ? `<div class="th cv-th"><span class="who"><span class="av ${cur.channel}">${esc(initials(cur.name))}</span></span><div style="min-width:0;flex:1"><b>${esc(cur.name)}</b><div class="small mute">${cur.channel === 'ig' ? 'Instagram' : 'Messenger'} · ${cur.paused ? 'Bot paused: you’re handling this chat' : bot + ' is answering'}</div></div>
-        <button class="btn sec" type="button" data-cvpause="${cur.paused ? 0 : 1}">${cur.paused ? 'Hand back to ' + bot : 'Pause bot here'}</button></div>
+        <div class="cv-acts"><button class="btn sec" type="button" data-cvpause="${cur.paused ? 0 : 1}">${cur.paused ? 'Hand back to ' + bot : 'Pause bot here'}</button>
+        <button class="btn sec" type="button" data-cvarch="${cur.archived ? 0 : 1}" title="${cur.archived ? 'Move back to the inbox' : 'Hide from the inbox. It comes back if the customer writes again.'}">${I(IC.archive)}${cur.archived ? 'Unarchive' : 'Archive'}</button>
+        <button class="btn sec cv-del" type="button" data-cvdel="1" title="Delete this chat’s messages from Ainexbot. Leads and bookings stay.">${I(IC.trash)}<span>Delete</span></button></div></div>
       <div class="msgs" id="cvMsgs">${(CV.msgs || []).map(m => `<div class="m cv-${m.role === 'user' ? 'them' : m.role}">${m.role !== 'user' ? `<span class="cv-who">${m.role === 'bot' ? '🤖 ' + bot : '👤 You'}</span>` : ''}${esc(m.text)}<small>${esc(when(m.at))}</small></div>`).join('') || '<p class="mute">No messages.</p>'}</div>
       ${cur.canReply ? `<form class="compose" id="cvSend"><input class="input" name="t" placeholder="Reply as your business… (the bot pauses in this chat)" autocomplete="off" aria-label="Reply" maxlength="2000"><button class="btn" type="submit">${I(IC.send)}Send</button></form>`
         : `<div class="cv-closed">Meta only allows replies within 24 hours of the customer’s last message. <a href="https://business.facebook.com/latest/inbox" target="_blank" rel="noopener">Open Meta Business Suite →</a></div>`}` : ''}</div></div>`;
@@ -266,7 +270,23 @@ async function cvAfter() {
   if (!CLOUD || !LITE) return;
   const box = $('#cv');
   box.addEventListener('click', async e => {
-    const t = e.target.closest('[data-bt],[data-cvf],[data-cvpause]'); if (!t || CV.busy) return;
+    const t = e.target.closest('[data-bt],[data-cvf],[data-cvpause],[data-cvarch],[data-cvdel]'); if (!t || CV.busy) return;
+    if (t.dataset.cvdel && !t.classList.contains('sure')) { t.classList.add('sure'); t.lastChild.textContent = 'Click again to delete'; clearTimeout(CV.delT); CV.delT = setTimeout(() => { if (t.isConnected) { t.classList.remove('sure'); t.lastChild.textContent = 'Delete'; } }, 4000); return; }
+    if (t.dataset.cvarch || t.dataset.cvdel) {
+      const id = CV.cur, arch = t.dataset.cvarch;
+      CV.busy = true; t.disabled = true;
+      try {
+        const r = arch ? await liteApi('botArchiveThread', { thread: id, archive: arch === '1' }) : await liteApi('botDeleteThread', { thread: id });
+        CV.list = r.threads; CV.meta = r;
+        const next = CV.list.find(x => x.thread !== id && !x.archived) || (arch === '0' ? CV.list.find(x => x.thread === id) : null);
+        CV.cur = arch === '0' ? id : next ? next.thread : null; CV.msgs = null;
+        if (arch === '0' && CV.f === 'archived') CV.f = 'all';
+        toast(arch === '1' ? 'Archived. It comes back if the customer writes again.' : arch === '0' ? 'Moved back to the inbox.' : 'Chat deleted.');
+        CV.busy = false;
+        if (CV.cur) await cvOpen(CV.cur); else cvRender();
+      } catch (err) { toast(err.message); t.disabled = false; } finally { CV.busy = false; }
+      return;
+    }
     if (t.dataset.cvf) { CV.f = t.dataset.cvf; cvRender(); return; }
     if (t.dataset.bt) { CV.cur = t.dataset.bt; CV.msgs = null; cvRender(); await cvOpen(t.dataset.bt); return; }
     CV.busy = true; t.disabled = true;
