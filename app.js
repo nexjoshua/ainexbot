@@ -204,7 +204,7 @@ V.dashboard = a => {
     </div>`;
 };
 
-V.conversations = a => {
+const sampleConvos = a => {
   const threads = a.contacts.filter(c => c.msgs && c.msgs.length);
   let cur = threads.find(c => c.id === S.thread) || threads[0];
   return `<div class="phead"><div><h1>Conversations</h1><p>SMS and chat messages with your leads.</p></div></div>${sampleTag(a)}
@@ -216,6 +216,75 @@ V.conversations = a => {
     <dl><div><dt>Source</dt><dd>${esc(cur.source)}</dd></div><div><dt>Stage</dt><dd><span class="tag ${cur.stage === 'Won' ? 'dark' : 'out'}">${esc(cur.stage)}</span></dd></div><div><dt>Deal value</dt><dd>${money(cur.value)}</dd></div><div><dt>Created</dt><dd>${fmtDay(cur.created)}</dd></div></dl>
     <div class="cinfo-acts">${STAGES.indexOf(cur.stage) < 3 ? `<button class="btn block" data-mv="${cur.id}" type="button">Move to ${STAGES[STAGES.indexOf(cur.stage) + 1]}</button>` : ''}<button class="btn sec block" id="newAppt" type="button">${I(IC.calendars)}Book appointment</button></div></aside>` : ''}</div>`;
 };
+
+/* ---------- Conversations: the AI chatbot's real Messenger and Instagram chats (Inbox.gs) ---------- */
+const CV = { list: null, cur: null, msgs: null, meta: null, f: 'all', q: '', timer: null, busy: false };
+V.conversations = a => {
+  if (!CLOUD || !LITE) return sampleConvos(a);
+  return `<div class="phead"><div><h1>Conversations</h1><p>Messenger and Instagram chats your AI chatbot handled. Read them, reply, or let the bot keep going.</p></div><div class="acts"><button class="btn sec" type="button" id="cvRefresh">${I(IC.reporting)}Refresh</button><a class="btn sec" href="bot.html">${I(IC.agents)}Bot Studio</a></div></div><div id="cv">${loading('Loading your conversations…')}</div>`;
+};
+const cvWhen = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const t = Date.now() - d; if (t < 6e4) return 'now'; if (t < 36e5) return Math.round(t / 6e4) + 'm'; if (t < 864e5) return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
+const cvChan = c => c === 'ig' ? '<span class="cv-ch ig">Instagram</span>' : '<span class="cv-ch fb">Messenger</span>';
+const cvTags = t => (t.booked ? '<span class="cv-tag ok">📅 Booked</span>' : '') + (t.lead ? '<span class="cv-tag">📇 Lead</span>' : '') + (t.paused ? '<span class="cv-tag warn">🙋 You’re handling it</span>' : '');
+async function cvLoad(quiet) {
+  const box = $('#cv'); if (!box) return;
+  try {
+    const r = await liteApi('botChats'); CV.list = r.threads; CV.meta = r;
+    if (!CV.cur || !CV.list.some(t => t.thread === CV.cur)) CV.cur = CV.list[0] ? CV.list[0].thread : null;
+    if (CV.cur) await cvOpen(CV.cur, true); else cvRender();
+  } catch (e) {
+    if (quiet) return;
+    box.innerHTML = /Pro/.test(e.message) ? `<div class="card pad lite-cta"><h3>See every chat your AI chatbot has</h3><p class="mute">${esc(e.message)} Your bot answers Messenger and Instagram 24/7, and every conversation shows up here.</p><div class="lite-acts"><a class="btn" href="#packages">See plans</a><a class="btn sec" href="chatbot.html">How the chatbot works</a></div></div>`
+      : /booking page/.test(e.message) ? `<div class="card pad lite-cta"><h3>Set up your business first</h3><p class="mute">${esc(e.message)}</p><a class="btn" href="#booking">Set up my booking page</a></div>` : failBox(e, 'conversations');
+  }
+}
+async function cvOpen(id, quiet) {
+  CV.cur = id;
+  try { const r = await liteApi('botThread', { thread: id }); CV.msgs = r.messages; const i = CV.list.findIndex(t => t.thread === id); if (i >= 0) CV.list[i] = r.thread; }
+  catch (e) { if (!quiet) toast(e.message); CV.msgs = []; }
+  cvRender();
+}
+function cvRender() {
+  const box = $('#cv'); if (!box) return;
+  const list = (CV.list || []).filter(t => (CV.f === 'all' || (CV.f === 'you' && t.paused) || (CV.f === 'booked' && (t.booked || t.lead))) && (!CV.q || (t.name + ' ' + t.last).toLowerCase().includes(CV.q)));
+  const cur = (CV.list || []).find(t => t.thread === CV.cur), bot = esc(CV.meta && CV.meta.botName || 'AI');
+  if (!CV.list.length) { box.innerHTML = `<div class="card pad cv-empty"><img src="${MASCOT}" alt="" class="lite-bot"><div><h3>No conversations yet</h3><p class="mute">${CV.meta && CV.meta.live ? 'Your bot is live. When customers message your Page or Instagram, the chats show up here.' : 'Your bot isn’t live yet. Finish teaching it in the Bot Studio and Ainexbot will connect your Page.'}</p><a class="btn" href="bot.html">Open the Bot Studio</a></div></div>`; return; }
+  const n = k => CV.list.filter(t => k === 'you' ? t.paused : (t.booked || t.lead)).length;
+  box.innerHTML = `<div class="card convo cv">
+    <div class="lst"><div class="lsth cv-h"><div class="cv-tabs" role="tablist">${[['all', 'All', CV.list.length], ['you', 'Needs you', n('you')], ['booked', 'Leads', n('booked')]].map(([k, l, c]) => `<button type="button" role="tab" aria-selected="${CV.f === k}" class="${CV.f === k ? 'on' : ''}" data-cvf="${k}">${l}<i>${c}</i></button>`).join('')}</div>
+      <input class="input" id="cvQ" type="search" placeholder="Search chats" value="${esc(CV.q)}" aria-label="Search chats"></div>
+      ${list.map(t => `<button type="button" data-bt="${esc(t.thread)}" class="${t.thread === CV.cur ? 'on' : ''}"><span class="who"><span class="av ${t.channel}">${esc(initials(t.name))}</span></span><div style="min-width:0;flex:1"><div class="cv-row"><b>${esc(t.name)}</b><span class="small mute">${cvWhen(t.at)}</span></div><p>${t.lastRole === 'bot' ? bot + ': ' : t.lastRole === 'human' ? 'You: ' : ''}${esc(t.last)}</p><div class="cv-tags">${cvChan(t.channel)}${cvTags(t)}</div></div></button>`).join('') || '<p class="mute" style="padding:16px">No chats match.</p>'}</div>
+    <div class="thread">${cur ? `<div class="th cv-th"><span class="who"><span class="av ${cur.channel}">${esc(initials(cur.name))}</span></span><div style="min-width:0;flex:1"><b>${esc(cur.name)}</b><div class="small mute">${cur.channel === 'ig' ? 'Instagram' : 'Messenger'} · ${cur.paused ? 'Bot paused: you’re handling this chat' : bot + ' is answering'}</div></div>
+        <button class="btn sec" type="button" data-cvpause="${cur.paused ? 0 : 1}">${cur.paused ? 'Hand back to ' + bot : 'Pause bot here'}</button></div>
+      <div class="msgs" id="cvMsgs">${(CV.msgs || []).map(m => `<div class="m cv-${m.role === 'user' ? 'them' : m.role}">${m.role !== 'user' ? `<span class="cv-who">${m.role === 'bot' ? '🤖 ' + bot : '👤 You'}</span>` : ''}${esc(m.text)}<small>${esc(when(m.at))}</small></div>`).join('') || '<p class="mute">No messages.</p>'}</div>
+      ${cur.canReply ? `<form class="compose" id="cvSend"><input class="input" name="t" placeholder="Reply as your business… (the bot pauses in this chat)" autocomplete="off" aria-label="Reply" maxlength="2000"><button class="btn" type="submit">${I(IC.send)}Send</button></form>`
+        : `<div class="cv-closed">Meta only allows replies within 24 hours of the customer’s last message. <a href="https://business.facebook.com/latest/inbox" target="_blank" rel="noopener">Open Meta Business Suite →</a></div>`}` : ''}</div></div>`;
+  const m = $('#cvMsgs'); if (m) m.scrollTop = m.scrollHeight;
+  const q = $('#cvQ'); if (q) q.addEventListener('input', () => { CV.q = q.value.toLowerCase(); const pos = q.selectionStart; cvRender(); const q2 = $('#cvQ'); q2.focus(); q2.setSelectionRange(pos, pos); });
+}
+async function cvAfter() {
+  if (!CLOUD || !LITE) return;
+  const box = $('#cv');
+  box.addEventListener('click', async e => {
+    const t = e.target.closest('[data-bt],[data-cvf],[data-cvpause]'); if (!t || CV.busy) return;
+    if (t.dataset.cvf) { CV.f = t.dataset.cvf; cvRender(); return; }
+    if (t.dataset.bt) { CV.cur = t.dataset.bt; CV.msgs = null; cvRender(); await cvOpen(t.dataset.bt); return; }
+    CV.busy = true; t.disabled = true;
+    try { const r = await liteApi('botPauseThread', { thread: CV.cur, pause: t.dataset.cvpause === '1' }); CV.msgs = r.messages; CV.list = CV.list.map(x => x.thread === CV.cur ? r.thread : x); toast(r.thread.paused ? 'Bot paused in this chat. You’re handling it.' : 'The bot is answering this chat again.'); cvRender(); }
+    catch (err) { toast(err.message); t.disabled = false; } finally { CV.busy = false; }
+  });
+  box.addEventListener('submit', async e => {
+    if (e.target.id !== 'cvSend') return; e.preventDefault();
+    const inp = e.target.t, text = inp.value.trim(); if (!text || CV.busy) return;
+    CV.busy = true; e.target.querySelector('button').disabled = true;
+    try { const r = await liteApi('botReply', { thread: CV.cur, text }); CV.msgs = r.messages; CV.list = CV.list.map(x => x.thread === CV.cur ? r.thread : x); cvRender(); toast('Sent. The bot is paused in this chat.'); }
+    catch (err) { toast(err.message); e.target.querySelector('button').disabled = false; } finally { CV.busy = false; }
+  });
+  const rf = $('#cvRefresh'); if (rf) rf.addEventListener('click', () => cvLoad());
+  await cvLoad();
+  clearInterval(CV.timer);
+  CV.timer = setInterval(() => { if (location.hash !== '#conversations' || !$('#cv')) { clearInterval(CV.timer); return; } if (!document.hidden && !CV.busy && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#cvSend,#cvQ'))) cvLoad(true); }, 30000);
+}
 
 V.contacts = a => {
   const q = ($('#q').value || '').toLowerCase();
@@ -502,6 +571,7 @@ V.contact = () => `<div class="phead"><div><h1>Contact us</h1><p>Tell us about y
     <div id="out"></div></form></div>`;
 
 const AFTER = {};
+AFTER.conversations = cvAfter;
 /* =========================================================
    AINEXBOT LITE in the dashboard: booking page, bookings & leads,
    request a build, send files, project tracker, plan requests.
