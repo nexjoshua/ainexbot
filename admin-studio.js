@@ -455,7 +455,7 @@ function bots(r, c) {
       <td style="min-width:130px"><div>${b.name ? `<b>${c.esc(b.name)}</b>` : '<span class="mute">Not named</span>'}</div><div class="pbar" style="display:block;width:110px;margin:5px 0 2px" title="Training ${b.level}%"><i style="width:${b.level}%"></i></div><small class="mute">${b.level}% trained</small></td>
       <td><input class="f" data-f="page_id" value="${c.esc(b.page_id)}" placeholder="e.g. 1049283746…" inputmode="numeric" style="width:150px"></td>
       <td><input class="f" data-f="ig_id" value="${c.esc(b.ig_id)}" placeholder="e.g. 178414…" inputmode="numeric" style="width:150px"></td>
-      <td><label style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" data-f="on" ${b.on ? 'checked' : ''}> ${b.on ? 'On' : 'Off'}</label></td>
+      <td><label style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" data-f="on" ${b.on ? 'checked' : ''} onchange="this.nextElementSibling.textContent=this.checked?'On':'Off'"> <span>${b.on ? 'On' : 'Off'}</span></label></td>
       <td>${b.chats || 0}<br><small class="mute">$${(+b.cost || 0).toFixed(2)}</small></td>
       <td><button class="btn blue" type="button" data-botsave="${c.esc(b.client_id)}">Save</button></td></tr>`).join('') : '<tr><td colspan="9" class="empty">No clients yet.</td></tr>'}
     </tbody></table></div></div>
