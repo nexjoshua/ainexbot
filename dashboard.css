@@ -578,3 +578,11 @@ body:has(.convo) .fab{display:none}
 @media(max-width:760px){.cv-acts{width:100%}.cv-acts .btn{flex:1 1 auto}}
 .cv-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .cv-tabs button{padding:7px 6px!important}
+/* Ainexbot Elite on Plan & billing */
+.elite-dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;padding:24px;margin-top:16px;background:linear-gradient(150deg,#0b1540,#13235c 60%,#1b1450);color:#e3e9f5;border:0}
+.elite-dash h3{color:#fff;font-size:22px;margin:10px 0 4px}.elite-dash .mute{color:#b8c3e0!important}
+.elite-dash .price{font-size:34px;font-weight:800;color:#fff;margin-top:8px}.elite-dash .price small{font-size:14px;color:#b8c3e0}
+.elite-dash .tag.dark{background:#facc15;color:#422006}
+.elite-dash ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;align-content:center}
+.elite-dash .btn{background:#facc15;border-color:#facc15;color:#1f1600}
+@media(max-width:760px){.elite-dash{grid-template-columns:minmax(0,1fr)}}
