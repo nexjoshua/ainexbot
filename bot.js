@@ -5,7 +5,7 @@
    Apps Script (BotStudio.gs): botGet · botSave · botTest · botLive.
    Add ?demo=1 to the address to try it with sample data.
    ========================================================= */
-import * as T from './assets/vendor/three-lite.js';
+let T = null; // 3D engine, loaded in start() so the studio still works without it
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -443,7 +443,7 @@ function normal(c) {
 
 /* ---------- start ---------- */
 (async function start() {
-  try { scene = createScene($('#botCanvas')); } catch (e) { scene = null; $('#botFallback').hidden = false; }
+  try { T = await import('./assets/vendor/three-lite.js'); scene = createScene($('#botCanvas')); } catch (e) { scene = null; $('#botFallback').hidden = false; }
   if (!DEMO) { try { const s = await Auth.session(); if (!s) { location.replace('login.html'); return; } } catch (e) {} }
   let d;
   try { d = await api('botGet'); }
