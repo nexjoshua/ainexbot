@@ -572,3 +572,9 @@ body:has(.convo) .fab{display:none}
 .cv-closed a{font-weight:600}
 .cv-empty{display:flex;gap:20px;align-items:center}.cv-empty h3{margin:0 0 6px}.cv-empty .lite-bot{width:110px;position:static}
 @media(max-width:760px){.cv-empty{flex-direction:column;text-align:center}}
+.cv-acts{display:flex;gap:8px;flex-wrap:wrap}
+.cv-del:hover,.cv-del.sure{color:#b42318;border-color:#fda29b;background:#fef3f2}
+.cv-tabs{overflow-x:auto;scrollbar-width:none}.cv-tabs::-webkit-scrollbar{display:none}
+@media(max-width:760px){.cv-acts{width:100%}.cv-acts .btn{flex:1 1 auto}}
+.cv-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cv-tabs button{padding:7px 6px!important}
