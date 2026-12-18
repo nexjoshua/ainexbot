@@ -328,6 +328,11 @@ const offerLink = id => $('#offer') ? `#offer` : `${base}hire.html?svc=${id}#off
       <div class="price">${A.planPrice(p)}${p.monthly ? '<small>/mo</small>' : ''}</div><span class="mute small">${A.planUnit(p)}</span>${p.note ? `<span class="plan-note">${p.note(money)}</span>` : ''}<ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>
       ${p.proof ? `<p class="plan-proof">${p.proofCase ? `<a href="${base}work.html#${p.proofCase}">${esc(p.proof)}</a>` : esc(p.proof)}</p>` : ''}
       <a class="btn block ${p.hot ? 'inv cta pulse' : p.id === 'free' ? 'cta' : 'sec'}" href="${base}signup.html${p.id === 'free' ? '' : '?plan=' + p.id}">${p.cta}</a>${p.hot || p.hook ? `<small class="plan-hook">About ${money(p.monthly / 30)} a day</small>` : ''}</div>`).join('');
+  const ep = $('#eplan'), E = A.ELITE;
+  if (ep && E) ep.innerHTML = `<div class="card elite rv"><div class="elite-l"><span class="elite-badge">Premium · all-in</span><h3>${esc(E.name)}</h3><p class="mute">${esc(E.blurb)}</p>
+      <div class="price">${money(E.monthly)}<small>/mo</small></div><span class="mute small">per month · ${money(E.setup)} one-time setup</span><p class="elite-note">${esc(E.note)}</p>
+      <div class="elite-btns"><a class="btn inv cta lg" href="${base}call.html">${esc(E.cta)} <span class="arr" aria-hidden="true">→</span></a><a class="btn ghost-inv lg" href="${wa('Hi Joshua! I’d like to talk about Ainexbot Elite.')}" target="_blank" rel="noopener">WhatsApp Joshua</a></div></div>
+    <ul class="elite-f">${E.feats.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
   const rp = $('#rplans');
   if (rp) rp.innerHTML = A.RETAINERS.map(p => `<div class="card plan ${p.hot ? 'hot' : ''}">${p.hot ? '<span class="badge">Most popular</span>' : ''}<h3>${p.name}</h3><span class="mute small">${p.blurb}</span>
       <div class="price">${p.price ? money(p.price) : 'Custom'}</div><span class="mute small">${p.price ? 'per month · negotiable' : 'quoted per agency'}</span><ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>${p.proof ? `<p class="plan-proof">${esc(p.proof)}</p>` : ''}
