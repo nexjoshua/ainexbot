@@ -119,7 +119,7 @@ if (CLOUD) save();   // make sure every real account has its workspace saved fro
 /* ---------- navigation ---------- */
 /* GHL style: the agency view and each sub-account get their own menu */
 const ACCT_ROUTES = ['dashboard', 'conversations', 'calendars', 'contacts', 'opportunities', 'reporting'];
-const NAV_LITE = [['§', 'Your business'], ['setup', 'Setup checklist'], ['booking', 'Booking page', 0, 'Free'], ['bookings', 'Bookings & leads'], ['bot', 'AI Chatbot', 0, 'Pro'], ['§', 'Work with Ainexbot'], ['project', 'My project'], ['requests', 'Request a build'], ['files', 'Send files'], ['packages', 'Plan & billing'], ['contact', 'Contact us']];
+const NAV_LITE = [['§', 'Your business'], ['setup', 'Setup checklist'], ['booking', 'Booking page', 0, 'Free'], ['bookings', 'Bookings & leads'], ['bot', 'AI Chatbot', 0, 'Lite'], ['§', 'Work with Ainexbot'], ['project', 'My project'], ['requests', 'Request a build'], ['files', 'Send files'], ['packages', 'Plan & billing'], ['contact', 'Contact us']];
 const NAV_AGENCY = [...NAV_LITE, ['§', 'Agency'], ['agency', 'Sub-accounts'], ['§', 'Tools'], ['automation', 'Automation', 0, 'Managed'], ['agents', 'AI Agents'], ['work', 'Our work']];
 const NAV_ACCT = [['dashboard', 'Dashboard'], ['conversations', 'Conversations'], ['calendars', 'Calendars'], ['contacts', 'Contacts'], ['opportunities', 'Opportunities'], ['reporting', 'Reporting'], ...NAV_LITE, ['§', 'Automate'], ['automation', 'Automation', 0, 'Managed'], ['agents', 'AI Agents'], ['work', 'Our work']];
 const TITLES = { setup: 'Setup checklist', booking: 'Booking page', bookings: 'Bookings & leads', requests: 'Request a build', files: 'Send files', project: 'My project', agency: 'Sub-accounts', dashboard: 'Dashboard', conversations: 'Conversations', contacts: 'Contacts', opportunities: 'Opportunities', calendars: 'Calendars', reporting: 'Reporting', automation: 'Automation', agents: 'AI Agents', builder: 'Automation', work: 'Our work', packages: 'Plan & billing', contact: 'Contact us' };
@@ -130,9 +130,9 @@ const sampleTag = a => (a ? a.sample : S.subs.some(x => x.sample)) ? SAMPLE_TXT 
 function renderChrome(r) {
   const active = r === 'builder' ? 'automation' : r;
   const a = acct();
-  const paid = CLOUD && !/free/i.test(S.user.plan || 'free') && /lite|pro/i.test(S.user.plan || '');
-  const pro = /\bpro\b/i.test(S.user.plan || '');
-  $('#nav').innerHTML = (a ? NAV_ACCT : NAV_AGENCY).filter(n => n[0] !== 'setup' || paid).map(n => n[0] === '§' ? `<p class="navlab">${n[1]}</p>` : `<a href="${n[0] === 'bot' ? 'bot.html' : '#' + n[0]}" class="${active === n[0] ? 'on' : ''}">${I(IC[n[0]] || IC.agents)}${n[1]}${n[3] && !(paid && n[3] === 'Free') && !(pro && n[3] === 'Pro') ? `<span class="pill">${n[3]}</span>` : n[0] === 'bot' ? '<span class="pill new">New</span>' : ''}</a>`).join('');
+  const paid = CLOUD && !/free/i.test(S.user.plan || 'free') && /lite|pro|elite/i.test(S.user.plan || '');
+  const pro = /\bpro\b|\belite\b/i.test(S.user.plan || '');
+  $('#nav').innerHTML = (a ? NAV_ACCT : NAV_AGENCY).filter(n => n[0] !== 'setup' || paid).map(n => n[0] === '§' ? `<p class="navlab">${n[1]}</p>` : `<a href="${n[0] === 'bot' ? 'bot.html' : '#' + n[0]}" class="${active === n[0] ? 'on' : ''}">${I(IC[n[0]] || IC.agents)}${n[1]}${n[3] && !(paid && n[3] === 'Free') && !(pro && n[3] === 'Pro') && !(paid && n[3] === 'Lite') ? `<span class="pill">${n[3]}</span>` : n[0] === 'bot' ? '<span class="pill new">New</span>' : ''}</a>`).join('');
   $('#swPop').hidden = true;
   $('#swAv').textContent = a ? initials(a.name) : 'AG';
   $('#swName').textContent = a ? a.name : 'Agency view';
@@ -236,7 +236,7 @@ async function cvLoad(quiet) {
     if (CV.cur) await cvOpen(CV.cur, true); else cvRender();
   } catch (e) {
     if (quiet) return;
-    box.innerHTML = /Pro/.test(e.message) ? `<div class="card pad lite-cta"><h3>See every chat your AI chatbot has</h3><p class="mute">${esc(e.message)} Your bot answers Messenger and Instagram 24/7, and every conversation shows up here.</p><div class="lite-acts"><a class="btn" href="#packages">See plans</a><a class="btn sec" href="chatbot.html">How the chatbot works</a></div></div>`
+    box.innerHTML = /Pro|Lite and up/.test(e.message) ? `<div class="card pad lite-cta"><h3>See every chat your AI chatbot has</h3><p class="mute">${esc(e.message)} Your bot answers Messenger and Instagram 24/7, and every conversation shows up here.</p><div class="lite-acts"><a class="btn" href="#packages">See plans</a><a class="btn sec" href="chatbot.html">How the chatbot works</a></div></div>`
       : /booking page/.test(e.message) ? `<div class="card pad lite-cta"><h3>Set up your business first</h3><p class="mute">${esc(e.message)}</p><a class="btn" href="#booking">Set up my booking page</a></div>` : failBox(e, 'conversations');
   }
 }
@@ -571,6 +571,8 @@ V.packages = () => `<div class="phead"><div><h1>Plan & billing</h1><p>You’re o
   <div class="plans plans4">${PLANS.map(p => { const mine = S.user.plan === p.name; return `<div class="card plan ${p.hot ? 'hot' : ''}">${p.hot ? '<span class="badge">Most popular</span>' : ''}<h3>${p.name}</h3><span class="mute small">${p.blurb}</span>
     <div class="price">${window.AINEX.planPrice(p)}${p.monthly ? '<small>/mo</small>' : ''}</div><span class="mute small">${window.AINEX.planUnit(p)}</span>${p.note ? `<span class="plan-note">${p.note(window.AINEX.money)}</span>` : ''}<ul>${p.feats.map(x => `<li>${x}</li>`).join('')}</ul>
     ${mine ? `<span class="btn block sec" aria-disabled="true">Your plan</span>` : p.id === 'free' ? `<a class="btn block sec" href="#booking">Get my free page</a>` : `<button class="btn block ${p.hot ? 'inv' : 'sec'}" type="button" data-planreq="${esc(p.name)}">${p.cta}</button>`}</div>`; }).join('')}</div>
+  ${window.AINEX.ELITE ? (E => `<div class="card elite-dash"><div><span class="tag dark">Premium · all-in</span><h3>${esc(E.name)}</h3><p class="mute small">${esc(E.blurb)}</p><div class="price">${window.AINEX.money(E.monthly)}<small>/mo</small></div><span class="mute small">+ ${window.AINEX.money(E.setup)} one-time setup · ${esc(E.note)}</span>
+    <div style="margin-top:12px">${S.user.plan === E.name ? '<span class="btn sec" aria-disabled="true">Your plan</span>' : `<button class="btn" type="button" data-planreq="${esc(E.name)}">Talk to Joshua about Elite</button>`}</div></div><ul>${E.feats.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`)(window.AINEX.ELITE) : ''}
   <div id="planNote" style="margin-top:16px"></div>
   ${payBox()}
   <p class="small mute" style="margin-top:16px">Prices in ${window.AINEX.CURS[window.AINEX.cur()].name}${window.AINEX.cur() === 'USD' ? '' : ' at today’s rate'}, and negotiable: message us. Tools a package needs, such as SMS credits or your own CRM plan, are billed to your account at cost.</p>`;
@@ -867,7 +869,7 @@ async function onbTick(btn) {
 
 /* ---------- plan request (invoice) ---------- */
 function planDialog(name) {
-  const p = PLANS.find(x => x.name === name) || {}, C = window.AINEX.CURS;
+  const p = PLANS.concat(window.AINEX.ELITE ? [window.AINEX.ELITE] : []).find(x => x.name === name) || {}, C = window.AINEX.CURS;
   let cur = window.AINEX.cur();
   const f = $('#dlgForm');
   const amounts = () => { const host = p.id === 'pro' && $('#plHost') && $('#plHost').checked; const m = host ? 129 : p.monthly;
