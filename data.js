@@ -69,11 +69,11 @@ window.AINEX.PLANS = [
     cta: 'Start Lite' },
   { id: 'pro', name: 'Ainexbot Pro', monthly: 79, setup: 199, blurb: 'Your follow-up on autopilot', hot: true,
     note: m => `Already on GoHighLevel? ${m(79)}/mo. We host it for you: ${m(129)}/mo.`,
-    feats: ['Everything in Lite, run in GoHighLevel', 'Your leads, pipeline, inbox and online booking in one place', '3 automations we set up and keep running: speed-to-lead, missed-call text back, Google review requests', 'Weekly report: leads, bookings, reviews and website visits', 'Website uptime checks + 1 small change a month', 'Cancel any time'],
+    feats: ['Everything in Lite, run in GoHighLevel', 'AI chatbot for Messenger + Instagram: answers prices and FAQs 24/7 in Taglish or English, saves leads', 'Your leads, pipeline, inbox and online booking in one place', '3 automations we set up and keep running: speed-to-lead, missed-call text back, Google review requests', 'Weekly report: leads, bookings, reviews and website visits', 'Website uptime checks + 1 small change a month', 'Cancel any time'],
     proof: 'North City Roofing: 48 leads and 22 booked appointments in 30 days.', proofCase: 'ncr', cta: 'Start Pro' },
   { id: 'ai', name: 'Ainexbot Pro + AI', monthly: 397, setup: 499, blurb: 'An AI that follows up for you', hook: true,
     note: m => `Launch offer: the first 5 clients pay ${m(297)}/mo for their first 6 months.`,
-    feats: ['Everything in Pro', 'An AI agent by SMS or chat that books calls or collects the job details', 'AI weekly summary with your to-do list', 'Google and Meta ad results in plain English', '2 hours of changes a month', 'Priority WhatsApp support', 'Cancel any time'],
+    feats: ['Everything in Pro', 'Your AI chatbot also books appointments into your calendar and sends reminders', 'An AI agent by SMS or chat that books calls or collects the job details', 'AI weekly summary with your to-do list', 'Google and Meta ad results in plain English', '2 hours of changes a month', 'Priority WhatsApp support', 'Cancel any time'],
     proof: 'Shefer Air: every lead handed to the technician with the job details collected.', proofCase: 'shefer', cta: 'Start Pro + AI' }
 ];
 /* price line for a plan, in the visitor's currency */
