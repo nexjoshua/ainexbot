@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bot Studio · Ainexbot</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070d2b">
+<link rel="icon" href="favicon.ico?v=5">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bot.css?v=1">
+</head>
+<body class="bs is-loading">
+<header class="bs-top">
+  <a class="bs-back" href="app.html" aria-label="Back to my dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Dashboard</span></a>
+  <div class="bs-title"><img src="assets/mark-white.svg" alt="" width="26" height="26"><div><small>Bot Studio</small><b id="topName">Your AI chatbot</b></div></div>
+  <div class="bs-topr"><span class="bs-save" id="saveState" hidden></span><span class="bs-live" id="livePill"><i></i><span>Not live yet</span></span></div>
+</header>
+
+<main class="bs-main">
+  <section class="bs-stage" aria-label="Your bot">
+    <canvas id="botCanvas" aria-hidden="true"></canvas>
+    <img class="bs-fallback" id="botFallback" src="assets/mascot/wave.webp" alt="" hidden>
+    <div class="bs-say" id="botSay" aria-live="polite"></div>
+    <div class="bs-meter">
+      <div class="bs-ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="fg" id="lvRing" cx="22" cy="22" r="19"/></svg><b id="lvPct">0%</b></div>
+      <div><small>Training level</small><b id="lvText">Let’s teach your bot</b><div class="bs-orbs" id="lvOrbs"></div></div>
+    </div>
+  </section>
+
+  <section class="bs-panel" aria-label="Lessons">
+    <nav class="bs-rail" id="rail" aria-label="Lessons"></nav>
+    <div class="bs-card" id="card"><div class="bs-skel"><i></i><i></i><i></i></div></div>
+  </section>
+</main>
+
+<div class="bs-lock" id="lock" hidden></div>
+<div class="bs-toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="auth.js"></script>
+<script type="module" src="bot.js?v=1"></script>
+</body>
+</html>
