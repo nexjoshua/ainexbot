@@ -586,3 +586,8 @@ body:has(.convo) .fab{display:none}
 .elite-dash ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;align-content:center}
 .elite-dash .btn{background:#facc15;border-color:#facc15;color:#1f1600}
 @media(max-width:760px){.elite-dash{grid-template-columns:minmax(0,1fr)}}
+/* inbox: the chat scrolls inside the card, reply box stays visible */
+.convo{grid-template-rows:minmax(0,1fr)}
+.convo .thread{min-height:0;overflow:hidden}
+.convo .msgs{min-height:0}
+@media(max-width:760px){.convo{grid-template-rows:auto}.convo .msgs{max-height:60vh}}
