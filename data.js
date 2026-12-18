@@ -64,18 +64,23 @@ window.AINEX.PLANS = [
   { id: 'free', name: 'Ainexbot Free', monthly: 0, setup: 0, unit: 'free forever · no card needed', blurb: 'Your own booking page, free forever',
     feats: ['Your own online booking page, live in 3 minutes', 'Checks your Google Calendar, or we keep the bookings for you', 'Confirmation emails to you and your customer, and a reminder the day before', 'Up to 15 bookings a month', 'Your dashboard: bookings, requests, files and project tracker', 'Small “Booked with Ainexbot” badge'],
     cta: 'Get my free booking page' },
-  { id: 'lite', name: 'Ainexbot Lite', monthly: 29, setup: 99, blurb: 'Bookings and emails, done for you',
-    feats: ['Everything in Free, with unlimited bookings and no badge', 'Reminders a day and an hour before, so fewer no-shows', 'An instant email reply to every website enquiry, with your booking link', 'Google review requests after each job, with one follow-up', 'Weekly report: bookings, leads and reviews', 'We set it up with you · runs on Google, no CRM to pay for · cancel any time'],
+  { id: 'lite', name: 'Ainexbot Lite', monthly: 29, setup: 99, blurb: 'Bookings, emails and an AI chatbot',
+    feats: ['Everything in Free, with unlimited bookings and no badge', 'AI chatbot for your Facebook Page and Instagram: answers prices and FAQs 24/7 in Taglish or English, and saves leads (up to 500 chats a month)', 'One inbox for Messenger, Instagram and WhatsApp (WhatsApp coming soon)', 'Reminders a day and an hour before, so fewer no-shows', 'An instant email reply to every website enquiry, with your booking link', 'Google review requests and a weekly report', 'We set it up with you · runs on Google, no CRM to pay for · cancel any time'],
     cta: 'Start Lite' },
   { id: 'pro', name: 'Ainexbot Pro', monthly: 79, setup: 199, blurb: 'Your follow-up on autopilot', hot: true,
     note: m => `Already on GoHighLevel? ${m(79)}/mo. We host it for you: ${m(129)}/mo.`,
-    feats: ['Everything in Lite, run in GoHighLevel', 'AI chatbot for Messenger + Instagram: answers prices and FAQs 24/7 in Taglish or English, saves leads', 'Your leads, pipeline, inbox and online booking in one place', '3 automations we set up and keep running: speed-to-lead, missed-call text back, Google review requests', 'Weekly report: leads, bookings, reviews and website visits', 'Website uptime checks + 1 small change a month', 'Cancel any time'],
+    feats: ['Everything in Lite, run in GoHighLevel', 'Your AI chatbot also books appointments, with unlimited chats', 'SMS and missed-call text back on your business number (needs GoHighLevel)', 'Your leads, pipeline, inbox and online booking in one place', 'Speed-to-lead and Google review automations, set up and kept running', 'Weekly report, website uptime checks + 1 small change a month', 'Cancel any time'],
     proof: 'North City Roofing: 48 leads and 22 booked appointments in 30 days.', proofCase: 'ncr', cta: 'Start Pro' },
   { id: 'ai', name: 'Ainexbot Pro + AI', monthly: 397, setup: 499, blurb: 'An AI that follows up for you', hook: true,
     note: m => `Launch offer: the first 5 clients pay ${m(297)}/mo for their first 6 months.`,
-    feats: ['Everything in Pro', 'Your AI chatbot also books appointments into your calendar and sends reminders', 'An AI agent by SMS or chat that books calls or collects the job details', 'AI weekly summary with your to-do list', 'Google and Meta ad results in plain English', '2 hours of changes a month', 'Priority WhatsApp support', 'Cancel any time'],
+    feats: ['Everything in Pro', 'One inbox for Messenger, Instagram, WhatsApp and SMS, all answered by your AI', 'An AI agent by SMS or chat that books calls or collects the job details', 'AI weekly summary with your to-do list', 'Google and Meta ad results in plain English', '2 hours of changes a month', 'Priority WhatsApp support', 'Cancel any time'],
     proof: 'Shefer Air: every lead handed to the technician with the job details collected.', proofCase: 'shefer', cta: 'Start Pro + AI' }
 ];
+/* premium, all-in: ads + creatives + every system. Sold on a call, not self-serve. */
+window.AINEX.ELITE = { id: 'elite', name: 'Ainexbot Elite', monthly: 1499, setup: 999, blurb: 'Ads, creatives and every system, done for you',
+  feats: ['Everything in Pro + AI', 'Meta and Google ads run for you (up to $5,000 a month in ad spend)', '8 ad images and 4 short videos a month, with copy and A/B tests', 'A premium or 3D website or funnel, plus landing pages', 'AI chatbot on Messenger, Instagram and WhatsApp in one inbox, plus SMS and missed-call text back', 'AI agent, automations and GoHighLevel CRM', 'Weekly AI report and a monthly strategy call', 'Priority WhatsApp support, same-day replies'],
+  note: '3-month minimum. Ad spend is separate: you pay Meta and Google directly.', cta: 'Book a strategy call' };
+
 /* price line for a plan, in the visitor's currency */
 window.AINEX.planPrice = p => p.monthly ? window.AINEX.money(p.monthly) : 'Free';
 window.AINEX.planUnit = p => p.monthly ? `per month · ${window.AINEX.money(p.setup)} one-time setup` : p.unit;
