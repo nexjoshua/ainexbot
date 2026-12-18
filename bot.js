@@ -231,7 +231,7 @@ const VOICE = {
   emoji: ['Emojis', ['None', 'A little', 'Some', 'Lots'], 'None', 'Lots', 0, 3]
 };
 function voicePreview() {
-  const v = S.cfg.voice, po = v.po ? ' po' : '', offer = String(S.cfg.knowledge.offers || '').split('\n').find(x => x.trim());
+  const v = S.cfg.voice, po = v.po ? ' po' : '', lines = String(S.cfg.knowledge.offers || '').split('\n').map(x => x.replace(/^[\s\-•*]+/, '').trim()).filter(Boolean), offer = lines.find(x => /[₱$]\s?\d|\d\s?(php|pesos?)/i.test(x)) || lines.find(x => x.length < 90 && /[a-z]/.test(x));
   const hi = v.formality >= 4 ? (v.po ? 'Magandang araw po!' : 'Good day!') : v.warmth >= 5 ? (v.po ? 'Hiii po!' : 'Hiii!') : (v.po ? 'Hi po!' : 'Hi!');
   let s = hi + ' ' + (offer ? offer.trim().replace(/\.?$/, '.') : `Our best seller is ₱899${po}.`);
   if (v.length >= 2) s += v.formality >= 4 ? ' Would you like me to reserve a slot for you?' : ` Gusto niyo${po} bang mag-book?`;
