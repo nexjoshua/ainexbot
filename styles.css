@@ -397,3 +397,4 @@ html.loading .pageload,html.leaving .pageload{opacity:1;visibility:visible;trans
 @media (prefers-reduced-motion:reduce){.pl-mark img,.pl-mark::after,.pl-bar i{animation:none}}
 
 .plans.plans3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.plans.plans3{grid-template-columns:minmax(0,1fr)}}
+.foot .base a{display:inline!important;padding:0!important;margin:0!important;color:#cdd6f0;text-decoration:underline;text-underline-offset:2px}
