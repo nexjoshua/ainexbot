@@ -179,3 +179,8 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
   .phone{height:430px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.toggle.locked{opacity:.75;cursor:default}
+.toggle.locked .sw2{background:rgba(255,255,255,.12)!important}
+.toggle.locked .sw2::after{left:3px!important}
+.toggle.locked a{color:#facc15;font-weight:600}
+.pro-pill{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;color:#422006;background:#facc15;border-radius:99px;padding:2px 7px;vertical-align:middle}
