@@ -117,7 +117,7 @@ if (CLOUD) save();   // make sure every real account has its workspace saved fro
 /* ---------- navigation ---------- */
 /* GHL style: the agency view and each sub-account get their own menu */
 const ACCT_ROUTES = ['dashboard', 'conversations', 'calendars', 'contacts', 'opportunities', 'reporting'];
-const NAV_LITE = [['§', 'Your business'], ['setup', 'Setup checklist'], ['booking', 'Booking page', 0, 'Free'], ['bookings', 'Bookings & leads'], ['§', 'Work with Ainexbot'], ['project', 'My project'], ['requests', 'Request a build'], ['files', 'Send files'], ['packages', 'Plan & billing'], ['contact', 'Contact us']];
+const NAV_LITE = [['§', 'Your business'], ['setup', 'Setup checklist'], ['booking', 'Booking page', 0, 'Free'], ['bookings', 'Bookings & leads'], ['bot', 'AI Chatbot', 0, 'Pro'], ['§', 'Work with Ainexbot'], ['project', 'My project'], ['requests', 'Request a build'], ['files', 'Send files'], ['packages', 'Plan & billing'], ['contact', 'Contact us']];
 const NAV_AGENCY = [...NAV_LITE, ['§', 'Agency'], ['agency', 'Sub-accounts'], ['§', 'Tools'], ['automation', 'Automation', 0, 'Managed'], ['agents', 'AI Agents'], ['work', 'Our work']];
 const NAV_ACCT = [['dashboard', 'Dashboard'], ['conversations', 'Conversations'], ['calendars', 'Calendars'], ['contacts', 'Contacts'], ['opportunities', 'Opportunities'], ['reporting', 'Reporting'], ...NAV_LITE, ['§', 'Automate'], ['automation', 'Automation', 0, 'Managed'], ['agents', 'AI Agents'], ['work', 'Our work']];
 const TITLES = { setup: 'Setup checklist', booking: 'Booking page', bookings: 'Bookings & leads', requests: 'Request a build', files: 'Send files', project: 'My project', agency: 'Sub-accounts', dashboard: 'Dashboard', conversations: 'Conversations', contacts: 'Contacts', opportunities: 'Opportunities', calendars: 'Calendars', reporting: 'Reporting', automation: 'Automation', agents: 'AI Agents', builder: 'Automation', work: 'Our work', packages: 'Plan & billing', contact: 'Contact us' };
@@ -129,7 +129,8 @@ function renderChrome(r) {
   const active = r === 'builder' ? 'automation' : r;
   const a = acct();
   const paid = CLOUD && !/free/i.test(S.user.plan || 'free') && /lite|pro/i.test(S.user.plan || '');
-  $('#nav').innerHTML = (a ? NAV_ACCT : NAV_AGENCY).filter(n => n[0] !== 'setup' || paid).map(n => n[0] === '§' ? `<p class="navlab">${n[1]}</p>` : `<a href="#${n[0]}" class="${active === n[0] ? 'on' : ''}">${I(IC[n[0]])}${n[1]}${n[3] && !(paid && n[3] === 'Free') ? `<span class="pill">${n[3]}</span>` : ''}</a>`).join('');
+  const pro = /\bpro\b/i.test(S.user.plan || '');
+  $('#nav').innerHTML = (a ? NAV_ACCT : NAV_AGENCY).filter(n => n[0] !== 'setup' || paid).map(n => n[0] === '§' ? `<p class="navlab">${n[1]}</p>` : `<a href="${n[0] === 'bot' ? 'bot.html' : '#' + n[0]}" class="${active === n[0] ? 'on' : ''}">${I(IC[n[0]] || IC.agents)}${n[1]}${n[3] && !(paid && n[3] === 'Free') && !(pro && n[3] === 'Pro') ? `<span class="pill">${n[3]}</span>` : n[0] === 'bot' ? '<span class="pill new">New</span>' : ''}</a>`).join('');
   $('#swPop').hidden = true;
   $('#swAv').textContent = a ? initials(a.name) : 'AG';
   $('#swName').textContent = a ? a.name : 'Agency view';
