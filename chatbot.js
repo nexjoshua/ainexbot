@@ -25,16 +25,27 @@
     new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible && !timer) step(); }, { threshold: .25 }).observe(box);
   });
 
-  var cur = document.querySelector('.cb-cur');
-  if (cur) {
-    var set = function (c) {
-      cur.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === c); b.setAttribute('aria-pressed', b.dataset.c === c); });
-      document.querySelectorAll('[data-php]').forEach(function (el) { el.textContent = el.dataset[c]; });
-      try { localStorage.setItem('ainexbot.cbcur', c); } catch (e) {}
+  /* prices in the visitor's currency (the site's currency picker) */
+  var A = window.AINEX || {}, money = A.money || function (u) { return '$' + u; };
+  document.querySelectorAll('[data-usd]').forEach(function (el) { el.textContent = money(+el.dataset.usd); });
+  var box = document.getElementById('cbPlans');
+  if (box && A.PLANS) {
+    var P = function (id) { return A.PLANS.find(function (p) { return p.id === id; }) || {}; }, lite = P('lite'), pro = P('pro'), E = A.ELITE || {};
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var card = function (o) {
+      return '<div class="card cb-plan rv' + (o.hot ? ' hot' : '') + '">' + (o.badge ? '<span class="badge">' + o.badge + '</span>' : '') + '<h3>' + esc(o.name) + '</h3><p class="for">' + esc(o.for) + '</p>' +
+        '<div class="amt">' + money(o.m) + '<small>/month</small></div><p class="setup">+ ' + money(o.s) + ' one-time setup' + (o.extra ? '<br>' + esc(o.extra) : '') + '</p>' +
+        '<ul>' + o.feats.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
+        '<a class="btn ' + (o.hot ? 'cta' : 'sec') + ' lg block" href="' + o.href + '">' + esc(o.cta) + '</a></div>';
     };
-    cur.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) set(b.dataset.c); });
-    var saved = null; try { saved = localStorage.getItem('ainexbot.cbcur'); } catch (e) {}
-    if (!saved) { var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {} saved = tz === 'Asia/Manila' ? 'php' : 'usd'; }
-    set(saved);
+    box.innerHTML = [
+      card({ name: 'Lite', for: 'Your AI chatbot, answering 24/7', m: lite.monthly || 29, s: lite.setup || 99, href: 'signup.html?plan=lite', cta: 'Start Lite',
+        feats: ['Messenger + Instagram DMs', 'Trained on your prices and FAQs', 'Taglish, English, Tagalog, Bisaya', 'Saves leads + email alerts', 'One friendly follow-up', 'Hands over to you', 'Your own 3D Bot Studio', 'Up to 500 chats a month'] }),
+      card({ name: 'Pro', for: 'It books, texts and follows up too', m: pro.monthly || 79, s: pro.setup || 199, hot: true, badge: 'Most popular', href: 'signup.html?plan=pro', cta: 'Start Pro',
+        feats: ['Everything in Lite', 'Books into your calendar + reminders', 'Unlimited chats', 'SMS + missed-call text back (GoHighLevel)', 'Leads, pipeline and inbox in one place', 'Weekly report'] }),
+      card({ name: 'Elite', for: 'Ads, creatives and every system', m: E.monthly || 1499, s: E.setup || 999, extra: 'Ad spend paid by you · 3-month minimum', href: 'call.html', cta: 'Book a strategy call',
+        feats: ['Everything in Pro + AI', 'Meta + Google ads run for you', '8 ad images + 4 short videos a month', 'Premium website or funnel', 'Messenger, Instagram and WhatsApp in one inbox', 'Monthly strategy call'] })
+    ].join('');
+    box.querySelectorAll('.rv').forEach(function (el) { el.classList.add('in'); });
   }
 })();
