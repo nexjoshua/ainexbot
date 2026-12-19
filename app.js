@@ -62,7 +62,8 @@ const IC = {
   trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>',
   book: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 8h8M8 12h6"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
 };
 IC.booking = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>';
 IC.bookings = IC.chart; IC.requests = '<path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 8.7l5.4-.8z"/>'; IC.files = IC.folder; IC.setup = '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/>';
@@ -119,10 +120,10 @@ if (CLOUD) save();   // make sure every real account has its workspace saved fro
 /* ---------- navigation ---------- */
 /* GHL style: the agency view and each sub-account get their own menu */
 const ACCT_ROUTES = ['dashboard', 'conversations', 'calendars', 'contacts', 'opportunities', 'reporting'];
-const NAV_LITE = [['§', 'Your business'], ['setup', 'Setup checklist'], ['booking', 'Booking page', 0, 'Free'], ['bookings', 'Bookings & leads'], ['bot', 'AI Chatbot', 0, 'Lite'], ['§', 'Work with Ainexbot'], ['project', 'My project'], ['requests', 'Request a build'], ['files', 'Send files'], ['packages', 'Plan & billing'], ['contact', 'Contact us']];
+const NAV_LITE = [['§', 'Your business'], ['setup', 'Setup checklist'], ['booking', 'Booking page', 0, 'Free'], ['bookings', 'Bookings & leads'], ['bot', 'AI Chatbot', 0, 'Lite'], ['§', 'Work with Ainexbot'], ['project', 'My project'], ['requests', 'Request a build'], ['files', 'Send files'], ['packages', 'Plan & billing'], ['contact', 'Contact us'], ['settings', 'Settings']];
 const NAV_AGENCY = [...NAV_LITE, ['§', 'Agency'], ['agency', 'Sub-accounts'], ['§', 'Tools'], ['automation', 'Automation', 0, 'Managed'], ['agents', 'AI Agents'], ['work', 'Our work']];
 const NAV_ACCT = [['dashboard', 'Dashboard'], ['conversations', 'Conversations'], ['calendars', 'Calendars'], ['contacts', 'Contacts'], ['opportunities', 'Opportunities'], ['reporting', 'Reporting'], ...NAV_LITE, ['§', 'Automate'], ['automation', 'Automation', 0, 'Managed'], ['agents', 'AI Agents'], ['work', 'Our work']];
-const TITLES = { setup: 'Setup checklist', booking: 'Booking page', bookings: 'Bookings & leads', requests: 'Request a build', files: 'Send files', project: 'My project', agency: 'Sub-accounts', dashboard: 'Dashboard', conversations: 'Conversations', contacts: 'Contacts', opportunities: 'Opportunities', calendars: 'Calendars', reporting: 'Reporting', automation: 'Automation', agents: 'AI Agents', builder: 'Automation', work: 'Our work', packages: 'Plan & billing', contact: 'Contact us' };
+const TITLES = { setup: 'Setup checklist', booking: 'Booking page', bookings: 'Bookings & leads', requests: 'Request a build', files: 'Send files', project: 'My project', agency: 'Sub-accounts', dashboard: 'Dashboard', conversations: 'Conversations', contacts: 'Contacts', opportunities: 'Opportunities', calendars: 'Calendars', reporting: 'Reporting', automation: 'Automation', agents: 'AI Agents', builder: 'Automation', work: 'Our work', packages: 'Plan & billing', contact: 'Contact us', settings: 'Settings' };
 const needsAcct = r => ACCT_ROUTES.includes(r);
 const SAMPLE_TXT = '<span class="sample">Sample data · anything you add is saved on this device</span>';
 const sampleTag = a => (a ? a.sample : S.subs.some(x => x.sample)) ? SAMPLE_TXT : '';
@@ -134,7 +135,7 @@ function renderChrome(r) {
   const pro = /\bpro\b|\belite\b/i.test(S.user.plan || '');
   $('#nav').innerHTML = (a ? NAV_ACCT : NAV_AGENCY).filter(n => n[0] !== 'setup' || paid).map(n => n[0] === '§' ? `<p class="navlab">${n[1]}</p>` : `<a href="${n[0] === 'bot' ? 'bot.html' : '#' + n[0]}" class="${active === n[0] ? 'on' : ''}">${I(IC[n[0]] || IC.agents)}${n[1]}${n[3] && !(paid && n[3] === 'Free') && !(pro && n[3] === 'Pro') && !(paid && n[3] === 'Lite') ? `<span class="pill">${n[3]}</span>` : n[0] === 'bot' ? '<span class="pill new">New</span>' : ''}</a>`).join('');
   $('#swPop').hidden = true;
-  $('#swAv').textContent = a ? initials(a.name) : 'AG';
+  $('#swAv').innerHTML = a ? avHTML(a) : 'AG'; $('#swAv').classList.toggle('logo', !!(a && a.logo));
   $('#swName').textContent = a ? a.name : 'Agency view';
   $('#swSub').textContent = a ? a.city : 'All sub-accounts';
   $('#me').textContent = S.user.name ? initials(S.user.name) : 'ME';
@@ -153,7 +154,7 @@ const V = {};
 V.agency = (a) => {
   const all = S.subs.flatMap(s => s.contacts);
   const rows = S.subs.map(s => `<tr class="row-click" data-open="${s.id}">
-    <td><div class="who"><span class="av">${esc(initials(s.name))}</span><div><b>${esc(s.name)}</b><div class="small mute">${esc(s.industry)}</div></div></div></td>
+    <td><div class="who"><span class="av ${s.logo ? 'logo' : ''}">${avHTML(s)}</span><div><b>${esc(s.name)}</b><div class="small mute">${esc(s.industry)}</div></div></div></td>
     <td>${esc(s.city)}</td><td>${s.contacts.length}</td><td>${s.appts.length}</td><td>${fmtDay(s.created)}</td>
     <td><button class="btn sec" data-open="${s.id}" type="button">Switch to</button></td></tr>`).join('');
   return `<div class="phead"><div><h1>Sub-accounts</h1><p>Every business you manage, in one place.</p></div>
@@ -604,12 +605,18 @@ const LITE = window.AINEX.LITE_API;
 const L = { me: null, stats: null, proj: null };
 async function liteApi(action, data) {
   if (!CLOUD || !LITE) throw new Error('Create a free account to use this.');
-  const c = await Auth.client(); const { data: ses } = await c.auth.getSession();
+  const c = await Auth.client(); let { data: ses } = await c.auth.getSession();
   if (!ses.session) { location.replace('login.html'); throw new Error('Please sign in again.'); }
-  let r;
-  try { r = await fetch(LITE, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: ses.session.access_token, data }) }); }
-  catch (e) { throw new Error('Can’t reach Ainexbot right now. Check your connection and try again.'); }
-  const j = await r.json().catch(() => ({ ok: false, error: 'Unexpected reply. Please try again.' }));
+  const call = async tok => {
+    let r;
+    try { r = await fetch(LITE, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: tok, data }) }); }
+    catch (e) { throw new Error('Can’t reach Ainexbot right now. Check your connection and try again.'); }
+    return r.json().catch(() => ({ ok: false, error: 'Unexpected reply. Please try again.' }));
+  };
+  let j = await call(ses.session.access_token);
+  if (!j.ok && /sign in again/i.test(j.error || '')) {   // token expired while the tab was open: refresh it once and retry
+    try { const { data: fresh } = await c.auth.refreshSession(); if (fresh && fresh.session) j = await call(fresh.session.access_token); } catch (e) {}
+  }
   if (!j.ok) throw new Error(j.error || 'Something went wrong.');
   return j;
 }
@@ -717,6 +724,150 @@ function wireWizard() {
     catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = 'Try again'; }
   };
 }
+
+/* ---------- settings: business profile, logo, account, password ---------- */
+const avHTML = s => s && s.logo ? `<img src="${esc(s.logo)}" alt="">` : esc(initials(s ? s.name : '?'));
+const setAcct = () => acct() || S.subs[0] || null;
+V.settings = () => {
+  const a = setAcct();
+  if (!a) return `<div class="phead"><div><h1>Settings</h1></div></div><div class="card pad"><p class="mute">Create a business first.</p></div>`;
+  const city = a.city === 'Add your city' ? '' : a.city;
+  return `<div class="phead"><div><h1>Settings</h1><p>Your business details, logo and account. Changes save to your account.</p></div></div>
+  <div class="set-grid">
+    <form class="card pad f set-card" id="setBiz" novalidate>
+      <h3>Business profile</h3>
+      <div class="set-logo">
+        <span class="set-logo-img" id="setLogoImg">${avHTML(a)}</span>
+        <div><b>Logo</b><p class="mute small">PNG, JPG, WebP or SVG, up to 5 MB. Square works best.</p>
+          <div class="set-btns"><label class="btn sec" for="setLogoFile">Upload logo</label><input type="file" id="setLogoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>${a.logo ? '<button class="btn sec" type="button" id="setLogoDel">Remove</button>' : ''}</div></div>
+      </div>
+      <label>Business name<input class="input" name="name" required maxlength="80" value="${esc(a.name)}"></label>
+      <div class="set-two"><label>Industry<input class="input" name="industry" maxlength="60" value="${esc(a.industry === 'My business' ? '' : a.industry)}" placeholder="e.g. Aircon, Roofing, Salon"></label>
+        <label>City<input class="input" name="city" maxlength="60" value="${esc(city)}" placeholder="e.g. Antipolo, Rizal"></label></div>
+      <div class="set-two"><label>Business phone<input class="input" name="phone" type="tel" maxlength="40" value="${esc(a.phone || '')}"></label>
+        <label>Business email<input class="input" name="email" type="email" maxlength="120" value="${esc(a.email || '')}" placeholder="hello@yourbusiness.com"></label></div>
+      <div class="set-two"><label>Website<input class="input" name="website" type="url" maxlength="200" value="${esc(a.website || '')}" placeholder="https://…"></label>
+        <label>Facebook page<input class="input" name="facebook" type="url" maxlength="200" value="${esc(a.facebook || '')}" placeholder="https://facebook.com/…"></label></div>
+      <label>Address<input class="input" name="address" maxlength="200" value="${esc(a.address || '')}"></label>
+      <div class="set-two"><label>Brand colour<input class="input" name="brand_color" type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(a.brand_color || '') ? a.brand_color : '#13235c')}"></label></div>
+      <label>About your business <span class="hint">(a short line customers see)</span><textarea class="input" name="about" rows="3" maxlength="300">${esc(a.about || '')}</textarea></label>
+      <div id="setSync"></div>
+      <div class="set-btns"><button class="btn" type="submit">Save business</button></div>
+      <p class="lite-err" id="setBizErr" role="alert"></p>
+    </form>
+    <div class="set-side">
+      <form class="card pad f set-card" id="setMe">
+        <h3>Your account</h3>
+        <label>Your name<input class="input" name="name" maxlength="80" value="${esc(S.user.name || '')}" autocomplete="name"></label>
+        <label>Email<input class="input" value="${esc(S.user.email || '')}" disabled></label>
+        <p class="small mute">Plan: <b>${esc(S.user.plan)}</b> · <a href="#packages">Change plan</a></p>
+        <div class="set-btns"><button class="btn sec" type="submit">Save name</button></div>
+        <p class="lite-err" id="setMeErr" role="alert"></p>
+      </form>
+      ${CLOUD ? `<form class="card pad f set-card" id="setPw">
+        <h3>Password</h3>
+        <label>New password<input class="input" name="p1" type="password" minlength="8" autocomplete="new-password"></label>
+        <label>Type it again<input class="input" name="p2" type="password" minlength="8" autocomplete="new-password"></label>
+        <p class="small mute">Signed in with Google? You can still set a password to log in with your email too.</p>
+        <div class="set-btns"><button class="btn sec" type="submit">Change password</button></div>
+        <p class="lite-err" id="setPwErr" role="alert"></p>
+      </form>
+      <div class="card pad set-card">
+        <h3>Security</h3>
+        <p class="small mute">Lost a phone or used a shared computer? Sign out everywhere.</p>
+        <div class="set-btns"><button class="btn sec" type="button" id="setOutAll">Sign out of all devices</button></div>
+        <p class="small mute" style="margin-top:14px">Want your account deleted? <a href="${esc(waLink('Hi Ainexbot team, please delete my account: ' + (S.user.email || '')))}" target="_blank" rel="noopener">Message us</a> and we’ll remove it and its data.</p>
+      </div>` : demoBox('Save your settings to your account')}
+    </div>
+  </div>`;
+};
+/* logo: shrink in the browser, keep a small copy in the workspace, and (if you have a booking page) host it for the page */
+function shrinkImage(file, max = 320) {
+  return new Promise((ok, no) => {
+    if (!/^image\//.test(file.type)) return no(new Error('Please pick an image file.'));
+    if (file.size > 5 * 1048576) return no(new Error('That image is over 5 MB. Please pick a smaller one.'));
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.naturalWidth || max, img.naturalHeight || max));
+      const w = Math.max(1, Math.round((img.naturalWidth || max) * k)), h = Math.max(1, Math.round((img.naturalHeight || max) * k));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      let out = cv.toDataURL('image/webp', 0.9); if (!/^data:image\/webp/.test(out)) out = cv.toDataURL('image/png');
+      ok(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error('We couldn’t read that image. Try a PNG or JPG.')); };
+    img.src = url;
+  });
+}
+AFTER.settings = async () => {
+  const a = setAcct(); if (!a) return;
+  const biz = $('#setBiz'), sync = $('#setSync');
+  /* paid or free booking page: show that name, phone, address, logo and colour also update it */
+  if (CLOUD) { try { if (!L.me) L.me = await liteApi('me'); } catch (e) {} }
+  const hasPage = !!(L.me && L.me.client);
+  if (sync && hasPage) sync.innerHTML = `<label class="chk set-chk"><input type="checkbox" name="sync" checked> Also update my booking page and chatbot details</label>`;
+  const file = $('#setLogoFile');
+  if (file) file.onchange = async () => {
+    const f = file.files[0]; if (!f) return; const err = $('#setBizErr'); err.textContent = '';
+    try {
+      a.logo = await shrinkImage(f); save(); $('#setLogoImg').innerHTML = avHTML(a); renderChrome('settings');
+      toast('Logo updated');
+      if (hasPage) {
+        try { const r = await liteApi('logo', { data: a.logo.split(',')[1], type: a.logo.slice(5, a.logo.indexOf(';')) }); if (r.logo_url) { L.me.client.logo_url = r.logo_url; toast('Logo added to your booking page too'); } }
+        catch (e) { console.warn('[settings] booking logo:', e.message); }
+      }
+      route();
+    } catch (e) { err.textContent = e.message; }
+    file.value = '';
+  };
+  const del = $('#setLogoDel');
+  if (del) del.onclick = async () => { delete a.logo; save(); toast('Logo removed'); if (hasPage && L.me.client.logo_url) { try { await liteApi('save', { ...L.me.client, logo_url: '' }); L.me.client.logo_url = ''; } catch (e) {} } route(); };
+  biz.onsubmit = async e => {
+    e.preventDefault(); const fd = new FormData(biz), err = $('#setBizErr'), btn = biz.querySelector('[type=submit]'); err.textContent = '';
+    const v = k => String(fd.get(k) || '').trim();
+    if (!v('name')) { err.textContent = 'Please enter your business name.'; return; }
+    if (v('email') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) { err.textContent = 'Please check the business email.'; return; }
+    for (const k of ['website', 'facebook']) if (v(k) && !/^https?:\/\//i.test(v(k))) { err.textContent = 'Links must start with https://'; return; }
+    a.name = v('name'); a.industry = v('industry') || 'My business'; a.city = v('city') || 'Add your city';
+    ['phone', 'email', 'website', 'facebook', 'address', 'brand_color', 'about'].forEach(k => { a[k] = v(k); });
+    save(); renderChrome('settings');
+    if (CLOUD && a === S.subs[0]) { try { const c = await Auth.client(); await c.auth.updateUser({ data: { biz: a.name } }); Auth.update({ biz: a.name }); } catch (x) {} }
+    if (hasPage && fd.get('sync')) {
+      btn.disabled = true; btn.textContent = 'Saving…';
+      try {
+        const cl = L.me.client;
+        const data = { ...cl, business: a.name, phone: a.phone || cl.phone, address: a.address || cl.address, brand_color: a.brand_color || cl.brand_color };
+        L.me = await liteApi('save', data);
+        toast('Saved. Your booking page is updated too.');
+      } catch (x) { err.textContent = 'Saved here, but the booking page didn’t update: ' + x.message; }
+      btn.disabled = false; btn.textContent = 'Save business';
+    } else toast('Business saved');
+  };
+  $('#setMe').onsubmit = async e => {
+    e.preventDefault(); const name = String(new FormData(e.target).get('name') || '').trim().slice(0, 80), err = $('#setMeErr'); err.textContent = '';
+    if (!name) { err.textContent = 'Please enter your name.'; return; }
+    try {
+      if (CLOUD) { const c = await Auth.client(); const { error } = await c.auth.updateUser({ data: { name, full_name: name } }); if (error) throw error; }
+      Auth.update({ name }); S.user.name = name; save(); renderChrome('settings'); toast('Name saved');
+    } catch (x) { err.textContent = x.message || 'Couldn’t save. Please try again.'; }
+  };
+  const pw = $('#setPw');
+  if (pw) pw.onsubmit = async e => {
+    e.preventDefault(); const fd = new FormData(pw), err = $('#setPwErr'), btn = pw.querySelector('[type=submit]'); err.textContent = '';
+    const p1 = String(fd.get('p1') || ''), p2 = String(fd.get('p2') || '');
+    if (p1.length < 8) { err.textContent = 'Use at least 8 characters.'; return; }
+    if (p1 !== p2) { err.textContent = 'The two passwords don’t match.'; return; }
+    btn.disabled = true;
+    const r = await Auth.setPassword(p1); btn.disabled = false;
+    if (r.error) err.textContent = r.error; else { pw.reset(); toast('Password changed'); }
+  };
+  const out = $('#setOutAll');
+  if (out) out.onclick = async () => {
+    if (out.dataset.sure !== '1') { out.dataset.sure = '1'; out.textContent = 'Click again to sign out everywhere'; setTimeout(() => { out.dataset.sure = ''; out.textContent = 'Sign out of all devices'; }, 4000); return; }
+    try { const c = await Auth.client(); await c.auth.signOut({ scope: 'global' }); } catch (x) {}
+    await Auth.signOut(); location.replace('login.html');
+  };
+};
 
 /* ---------- bookings & leads ---------- */
 V.bookings = () => `<div class="phead"><div><h1>Bookings & leads</h1><p>Everyone who booked or asked about your business through Ainexbot.</p></div><div class="acts"><a class="btn sec" href="#booking">My booking page</a></div></div><div id="bl">${CLOUD ? loading() : demoBox('See your bookings and leads')}</div>`;
@@ -960,7 +1111,7 @@ function testPanel() {
 function swPop(force) {
   const p = $('#swPop'), open = force != null ? force : p.hidden;
   if (!open) { p.hidden = true; return; }
-  const list = q => S.subs.filter(s => !q || (s.name + s.city).toLowerCase().includes(q)).map(s => `<button type="button" data-open="${s.id}" class="${s.id === S.cur ? 'on' : ''}"><span class="av">${esc(initials(s.name))}</span><span><b>${esc(s.name)}</b><small>${esc(s.city)}</small></span></button>`).join('') || '<p class="swnone">No sub-accounts match.</p>';
+  const list = q => S.subs.filter(s => !q || (s.name + s.city).toLowerCase().includes(q)).map(s => `<button type="button" data-open="${s.id}" class="${s.id === S.cur ? 'on' : ''}"><span class="av ${s.logo ? 'logo' : ''}">${avHTML(s)}</span><span><b>${esc(s.name)}</b><small>${esc(s.city)}</small></span></button>`).join('') || '<p class="swnone">No sub-accounts match.</p>';
   p.innerHTML = `<input class="input" id="swQ" type="search" placeholder="Search sub-accounts" aria-label="Search sub-accounts"><div class="swlist" id="swList">${list('')}</div>
     <button type="button" class="swagency ${S.cur ? '' : 'on'}" data-agency><span class="av">AG</span><span><b>Agency view</b><small>All sub-accounts</small></span></button>`;
   p.hidden = false; $('#swQ').focus();
@@ -1034,6 +1185,7 @@ document.addEventListener('pointermove', e => { if (!pan) return; view.x = e.cli
 document.addEventListener('pointerup', () => { pan = null; const st = $('#stage'); if (st) st.classList.remove('grabbing'); });
 document.addEventListener('wheel', e => { const st = e.target.closest('#stage'); if (!st) return; e.preventDefault(); const r = st.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
 
+{ const me = $('#me'); if (me) { me.title = 'Settings'; me.setAttribute('role', 'link'); me.tabIndex = 0; me.style.cursor = 'pointer'; me.onclick = () => { location.hash = 'settings'; }; me.onkeydown = e => { if (e.key === 'Enter') location.hash = 'settings'; }; } }
 const yr = $('#yr'); if (yr) yr.textContent = new Date().getFullYear();
 addEventListener('hashchange', route);
 route();
