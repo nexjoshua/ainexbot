@@ -115,13 +115,22 @@ td select{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8
 .badge.b-red{background:#fee2e2;color:#991b1b}
 @media(max-width:1100px){.kpis8{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.top{height:auto;flex-wrap:wrap;padding:10px 14px;row-gap:8px}.atabs{order:9;flex:1 1 100%;margin:0;display:flex;overflow-x:auto;white-space:nowrap;scrollbar-width:none}.atabs[hidden]{display:none}.prow{grid-template-columns:110px 1fr 24px}}
+/* calls */
+.tabn{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.cseg{display:inline-flex;gap:2px;background:var(--soft);border-radius:10px;padding:3px;flex-wrap:wrap}
+.cseg button{border:0;background:none;padding:6px 10px;border-radius:8px;font:inherit;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer}
+.cseg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.cseg span{opacity:.6;font-weight:500;margin-left:2px}
+.client small a{color:inherit}
+.tabn[hidden]{display:none}
+td .client span small{display:block}
 </style>
 </head>
 <body>
 <header class="top">
   <a href="index.html" aria-label="Ainexbot home"><img src="assets/logo-white.svg" alt="Ainexbot"></a>
   <span class="pill">Admin</span>
-  <nav class="atabs" id="atabs" hidden><a href="#overview" data-tab="overview">Overview</a><a href="#clients" data-tab="clients">Sign-ins</a><a href="#invoices" data-tab="invoices">Invoices</a><a href="#present" data-tab="present">Present</a><a href="#onboarding" data-tab="onboarding">Onboarding</a><a href="#bots" data-tab="bots">Chatbots</a><a href="#guides" data-tab="guides">Guides</a></nav>
+  <nav class="atabs" id="atabs" hidden><a href="#overview" data-tab="overview">Overview</a><a href="#clients" data-tab="clients">Sign-ins</a><a href="#invoices" data-tab="invoices">Invoices</a><a href="#calls" data-tab="calls">Calls<span class="tabn" id="callsN" hidden></span></a><a href="#present" data-tab="present">Present</a><a href="#onboarding" data-tab="onboarding">Onboarding</a><a href="#bots" data-tab="bots">Chatbots</a><a href="#guides" data-tab="guides">Guides</a></nav>
   <span class="sp"></span>
   <span class="upd" id="upd"></span>
   <button class="btn dark" id="refresh" type="button" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span class="hide-sm">Refresh</span></button>
@@ -212,6 +221,7 @@ async function start() {
   }
   $('#refresh').hidden = false; $('#atabs').hidden = false;
   render();
+  if (tab() !== 'calls') loadCalls().catch(() => {});   // the red count on the Calls tab
   setInterval(() => { if (tab() === 'clients' || tab() === 'overview') refresh(true); }, 120000);
 }
 
@@ -220,6 +230,7 @@ async function refresh(quiet) {
   if (tab() === 'present') { render(); b.disabled = false; return; }
   if (tab() === 'bots') { window.AdminStudio && AdminStudio.reloadBots(); b.disabled = false; return; }
   if (tab() === 'onboarding') { B.data = null; await loadBiz(true); render(); b.disabled = false; if (!quiet) toast('Updated'); return; }
+  if (tab() === 'calls') { await loadCalls(); render(); b.disabled = false; if (!quiet) toast(CL.err ? 'Couldn’t refresh: ' + CL.err : 'Updated'); return; }
   if (tab() === 'guides') { await loadGuides(); render(); b.disabled = false; if (!quiet) toast('Updated'); return; }
   if (tab() === 'overview' || tab() === 'invoices') { B.data = null; await loadBiz(true); b.disabled = false; if (!quiet) toast(B.err ? 'Couldn’t refresh: ' + B.err : 'Updated'); return; }
   try { await load(); render(); if (!quiet) toast('Updated'); }
@@ -314,7 +325,7 @@ function table() {
    <div class="tablewrap"><table><thead><tr><th>Client</th><th>Business</th><th>Phone</th><th>Plan</th><th>Signed up with</th><th>Joined</th><th>Last sign-in</th><th>Sign-ins</th><th>Status</th><th></th></tr></thead><tbody id="tbody">${body}</tbody></table></div></div>`;
 }
 
-const tab = () => { const h = location.hash.slice(1); return ['overview', 'clients', 'invoices', 'present', 'onboarding', 'bots', 'guides'].indexOf(h) > -1 ? h : 'overview'; };
+const tab = () => { const h = location.hash.slice(1); return ['overview', 'clients', 'invoices', 'calls', 'present', 'onboarding', 'bots', 'guides'].indexOf(h) > -1 ? h : 'overview'; };
 const studioCtx = () => ({ esc, toast, biz: () => B, loadBiz, lite, sample: SAMPLE });
 function render() {
   document.querySelectorAll('#atabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab()));
@@ -327,6 +338,7 @@ function render() {
   if (tab() === 'guides') return renderGuides();
   if (tab() === 'overview') return renderOverview();
   if (tab() === 'invoices') return renderInvoices();
+  if (tab() === 'calls') return renderCalls();
   renderClients();
 }
 
@@ -402,6 +414,65 @@ function renderInvoices() {
         <td style="white-space:nowrap">${i.status === 'sent' ? `<button class="btn blue" type="button" data-inv="paid" data-num="${esc(i.number)}">Mark paid</button> <button class="btn" type="button" data-inv="resend" data-num="${esc(i.number)}">Resend</button> <button class="btn" type="button" data-inv="void" data-num="${esc(i.number)}">Cancel</button>` : ''}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">No invoices here.</td></tr>'}
       </tbody></table></div></div>` : ''}`;
 }
+/* =========================================================
+   CALLS — free strategy call requests (Calls tab of the Ainexbot Leads sheet, via Calls.gs)
+   ========================================================= */
+const CL = { data: null, err: '', loading: false, f: 'open' };
+const CALL_SAMPLE = () => { const t = d => new Date(Date.now() + d * 864e5).toISOString(); return { sheet: '#', calls: [
+  { row: 3, received: t(-0.2), manila: 'Tuesday 29 December 2026, 10:00 AM', client: 'Monday, December 28 at 6:00 PM (America/Los_Angeles)', name: 'Sam Taylor', business: 'Taylor Air & Electrical', email: 'sam@taylorair.com', topic: 'AI booking agent', status: 'Requested', invited: false, start: t(8) },
+  { row: 2, received: t(-3), manila: 'Tuesday 29 December 2026, 1:00 PM', client: 'Tuesday, December 29 at 1:00 PM (Asia/Manila)', name: 'Jonathan Mendoza', business: 'JMX', email: 'zyrexmendoza@gmail.com', topic: 'A new website or 3D website', status: 'Confirmed', invited: true, start: t(9) }] }; };
+async function loadCalls() {
+  CL.loading = true; CL.err = '';
+  try { CL.data = SAMPLE ? (CL.data || CALL_SAMPLE()) : await lite('adminCalls'); }
+  catch (e) { CL.err = e.message; }
+  CL.loading = false; callsBadge();
+}
+function callsBadge() {
+  const n = ((CL.data && CL.data.calls) || []).filter(c => c.status === 'Requested').length, el = $('#callsN');
+  if (el) { el.hidden = !n; el.textContent = n; }
+}
+function renderCalls() {
+  if (!CL.data && !CL.err) { root.innerHTML = '<h1>Strategy calls</h1><p class="sub">Loading requests…</p>'; if (!CL.loading) loadCalls().then(() => tab() === 'calls' && render()); return; }
+  const all = (CL.data && CL.data.calls) || [], now = Date.now();
+  const up = c => c.start && new Date(c.start).getTime() > now - 36e5;
+  const F = { open: ['Needs you', c => c.status === 'Requested' || c.status === 'Reschedule'], upcoming: ['Upcoming', c => c.status === 'Confirmed' && up(c)], past: ['Past', c => !up(c) || ['Done', 'No-show', 'Cancelled'].includes(c.status)], all: ['All', () => true] };
+  const list = all.filter(F[CL.f][1]).sort((a, b) => CL.f === 'upcoming' ? new Date(a.start) - new Date(b.start) : 0);
+  const tag = s => `<span class="badge ${{ Requested: 'b-wait', Confirmed: 'b-ok', Reschedule: 'b-red', Done: 'b-live', 'No-show': 'b-g', Cancelled: 'b-g' }[s] || 'b-g'}">${esc(s)}</span>`;
+  const mine = iso => iso ? new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
+  const ago = iso => { const m = Math.round((now - new Date(iso)) / 6e4); return !iso ? '' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+  const acts = c => {
+    const b = (st, label, cls) => `<button class="btn ${cls || ''}" type="button" data-call="${st}" data-row="${c.row}">${label}</button>`;
+    if (c.status === 'Requested' || c.status === 'Reschedule') return b('Confirmed', 'Confirm', 'blue') + ' ' + (c.status === 'Requested' ? b('Reschedule', 'Ask for new time') : '') + ' ' + b('Cancelled', 'Cancel');
+    if (c.status === 'Confirmed') return up(c) ? b('Reschedule', 'Reschedule') + ' ' + b('Cancelled', 'Cancel') : b('Done', 'Mark done', 'blue') + ' ' + b('No-show', 'No-show');
+    return b('Requested', 'Reopen');
+  };
+  const n = k => all.filter(F[k][1]).length;
+  root.innerHTML = `<h1>Strategy calls</h1><p class="sub">Requests from the <a href="https://ainexbot.com/call.html" target="_blank" rel="noopener">free strategy call</a> page. <b>Confirm</b> sends them a calendar invite with your Zoom link and a confirmation email; reminders go out 24 h and 1 h before. <b>Ask for new time</b> emails them a link to pick another slot.</p>
+    ${SAMPLE ? '<div class="note"><b>Sample data.</b></div>' : ''}${CL.err ? `<div class="note" style="background:#fef2f2;border-color:#fecaca;color:#991b1b"><b>Couldn’t load the calls.</b> ${esc(CL.err)}${/Unknown action/i.test(CL.err) ? ' Add Calls.gs to Apps Script and deploy a new version.' : ''}</div>` : ''}
+    <div class="card"><div class="tools"><h2>Requests <span class="mute" style="font-weight:500">(${list.length})</span></h2><span style="flex:1"></span>
+      <div class="cseg">${Object.keys(F).map(k => `<button type="button" data-cf="${k}" class="${CL.f === k ? 'on' : ''}">${F[k][0]} <span>${n(k)}</span></button>`).join('')}</div>
+      ${CL.data && CL.data.sheet && CL.data.sheet !== '#' ? `<a class="btn" href="${esc(CL.data.sheet)}" target="_blank" rel="noopener">Open sheet ↗</a>` : ''}</div>
+    <div class="tablewrap"><table><thead><tr><th>Who</th><th>Wants help with</th><th>Call time</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    ${list.length ? list.map(c => `<tr><td><div class="client"><span><b>${esc(c.name || '—')}</b><small>${esc(c.business ? c.business + ' · ' : '')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></small><small class="mute">Requested ${esc(ago(c.received))}</small></span></div></td>
+      <td>${esc(c.topic || '—')}</td>
+      <td><b>${esc(mine(c.start))}</b> <small class="mute">your time</small><br><small class="mute">Manila: ${esc(c.manila || '—')}</small><br><small class="mute">Theirs: ${esc(c.client || '—')}</small></td>
+      <td>${tag(c.status)}${c.invited ? '<br><small class="mute">📅 Invite sent</small>' : ''}</td>
+      <td style="white-space:nowrap">${acts(c)}</td></tr>`).join('') : `<tr><td colspan="5" class="empty">${CL.f === 'open' ? 'No new requests. 🎉' : 'Nothing here.'}</td></tr>`}
+    </tbody></table></div></div>`;
+}
+async function callAction(btn) {
+  const c = ((CL.data && CL.data.calls) || []).find(x => x.row === +btn.dataset.row); if (!c) return;
+  const st = btn.dataset.call;
+  const q = { Confirmed: `Confirm the call with ${c.name}? They get a calendar invite with your Zoom link and a confirmation email.`, Reschedule: `Email ${c.name} to pick a new time?${c.invited ? ' The calendar event is removed.' : ''}`, Cancelled: `Cancel the call with ${c.name}?${c.invited ? ' The calendar event is removed (Google tells them).' : ' No email is sent.'}`, Done: `Mark the call with ${c.name} as done?`, 'No-show': `Mark ${c.name} as a no-show?`, Requested: `Move ${c.name} back to “Needs you”?` }[st];
+  if (!confirm(q)) return;
+  btn.disabled = true;
+  try {
+    if (SAMPLE) { c.status = st; if (st === 'Confirmed') c.invited = true; if (st === 'Reschedule' || st === 'Cancelled') c.invited = false; render(); callsBadge(); toast('Done (sample only)'); return; }
+    const r = await lite('adminCallSet', { row: c.row, email: c.email, status: st });
+    CL.data = r; callsBadge(); render(); toast(r.note || 'Updated');
+  } catch (e) { toast('Couldn’t do that: ' + e.message); btn.disabled = false; }
+}
+
 async function invAction(btn) {
   const num = btn.dataset.num, act = btn.dataset.inv, inv = ((B.data && B.data.invoices) || []).find(i => i.number === num); if (!inv) return;
   const q = { paid: `Mark ${num} as paid (${inv.total})? ${inv.kind === 'new' ? 'Their plan switches to ' + inv.plan + ' and' : ''} they get a receipt.`, resend: `Email ${num} to ${inv.email} again?`, void: `Cancel ${num}? It stays in the sheet as cancelled.` }[act];
@@ -448,6 +519,8 @@ root.addEventListener('change', async e => {
 });
 root.addEventListener('click', e => {
   const ib = e.target.closest('[data-inv]'); if (ib) { invAction(ib); return; }
+  const cb = e.target.closest('[data-call]'); if (cb) { callAction(cb); return; }
+  const cf = e.target.closest('[data-cf]'); if (cf) { CL.f = cf.dataset.cf; render(); return; }
   if (!e.target.closest('#csv')) return;
   const cols = ['name', 'email', 'biz', 'phone', 'plan', 'provider', 'created_at', 'last_sign_in_at', 'logins', 'confirmed'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
