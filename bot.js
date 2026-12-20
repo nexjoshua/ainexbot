@@ -59,7 +59,7 @@ async function demoApi(action, d) {
   const st = DEMO_STATE;
   if (action === 'botGet') return clone(st);
   if (action === 'botSave') { Object.keys(d.config).forEach(k => { const v = d.config[k]; st.config[k] = v && typeof v === 'object' && !Array.isArray(v) ? Object.assign({}, st.config[k], v) : v; }); st.level = demoLevel(st.config); return clone(st); }
-  if (action === 'botLive') { st.live.on = !!d.on; return clone(st); }
+  if (action === 'botLive') { if (d.web != null) st.live.web = !!d.web; else st.live.on = !!d.on; st.live.key = 'mk-sushi'; return clone(st); }
   if (action === 'botTest') {
     st.config.tested = true; st.level = demoLevel(st.config);
     const c = d.config || st.config, m = d.messages[d.messages.length - 1].text.toLowerCase(), k = c.knowledge || {}, po = c.voice && c.voice.po ? ' po' : '';
@@ -286,8 +286,20 @@ const VIEWS = {
       <li>In <b>Meta Business Suite → Settings → Partners</b>, add Ainexbot’s Business ID <code>1715065170003031</code> and give access to your Page and Instagram.</li>
       <li>In the <b>Instagram app → Settings → Messages → Connected tools</b>, turn on <b>Allow access to messages</b>.</li>
       <li>Message us. We connect it and switch ${esc(botName())} on, usually within a day.</li></ol>
-      <div class="acts" style="border:0;padding-top:0"><a class="btn teach" href="${wa}" target="_blank" rel="noopener">Ask Ainexbot to connect my Page</a></div>`); }
+      <div class="acts" style="border:0;padding-top:0"><a class="btn teach" href="${wa}" target="_blank" rel="noopener">Ask Ainexbot to connect my Page</a></div>`) + webHtml(); }
 };
+/* website chat bubble: same bot, on the client's own website */
+function webCode() { return `<script src="https://ainexbot.com/widget.js" data-bot="${(S.data.live || {}).key || 'your-bot-key'}" async></script>`; }
+function webHtml() {
+  const L = S.data.live || {}, on = !!L.web;
+  return `<h3 class="webh">💬 Chat on your website</h3>
+  <p class="hint" style="margin-top:0">${esc(botName()).replace(/^./, x => x.toUpperCase())} can also answer visitors on your own website. The chats land in <a href="app.html#conversations">Conversations</a>, where you can reply.</p>
+  <div class="toggle ${on ? 'on' : ''}" data-web role="switch" aria-checked="${on}" tabindex="0"><div><b>${on ? 'Website chat is on' : 'Website chat is off'}</b><small>${on ? 'Visitors can chat with ' + esc(botName()) + ' on your website' : 'Turn on, then paste the code below on your website'}</small></div><span class="sw2"></span></div>
+  <div class="webcode"><code>${esc(webCode())}</code><button type="button" class="btn ghost small" data-copyweb>Copy code</button></div>
+  <ol class="steps"><li>Paste it just before <code>&lt;/body&gt;</code> on every page. In GoHighLevel: <b>Settings → Tracking code → Footer</b>. In WordPress: a footer-code plugin. On Wix: <b>Settings → Custom code → Body end</b>.</li>
+    <li>Your logo, business name and brand colour come from your booking page settings.</li>
+    <li>Optional: add <code>data-whatsapp="639…"</code> to show a WhatsApp link too.</li></ol>`;
+}
 function pairHtml(kind, n, a, b) {
   return kind === 'faq'
     ? `<div class="pair" data-row="faq" data-n="${n}"><input class="in" data-faq="q" value="${esc(a)}" placeholder="Question, e.g. Do you deliver to Antipolo?" maxlength="300"><textarea class="in r-in" data-faq="a" rows="2" placeholder="Answer" maxlength="800">${esc(b)}</textarea><button type="button" class="x" data-del="faq" aria-label="Remove">✕</button></div>`
@@ -345,7 +357,7 @@ document.addEventListener('input', e => {
   if (t.id === 'chatIn') scene && scene.mode(t.value ? 'listening' : 'idle');
 });
 document.addEventListener('click', async e => {
-  const t = e.target.closest('button,[data-tg],[data-live]'); if (!t) return;
+  const t = e.target.closest('button,[data-tg],[data-live],[data-web]'); if (!t) return;
   if (t.dataset.go != null) return go(+t.dataset.go);
   if (t.dataset.next != null) return go(S.lesson + 1);
   if (t.dataset.color) { S.cfg.identity.color = t.dataset.color; setColor(t.dataset.color); markDirty(); document.querySelectorAll('.sw').forEach(s => s.classList.toggle('on', s === t)); return; }
@@ -359,8 +371,10 @@ document.addEventListener('click', async e => {
   if (t.dataset.reset != null) { S.chat = []; renderLesson(); return; }
   if (t.dataset.try) { $('#chatIn').value = t.dataset.try; sendChat(); return; }
   if (t.dataset.live != null) return liveToggle(t);
+  if (t.dataset.web != null) return webToggle(t);
+  if (t.dataset.copyweb != null) { try { await navigator.clipboard.writeText(webCode()); toast('Code copied. Paste it on your website.'); } catch (x) { toast('Select the code and copy it.', 1); } return; }
 });
-document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-tg],[data-live]')) { e.preventDefault(); e.target.click(); } });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-tg],[data-live],[data-web]')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('submit', e => { if (e.target.id === 'chatForm') { e.preventDefault(); sendChat(); } });
 function addRow(kind, c) {
   const box = kind === 'faq' ? $('#faqs') : $('#pairs'); const empty = $('#pairsEmpty'); if (empty) empty.remove();
@@ -419,6 +433,12 @@ async function sendChat() {
 async function liveToggle(el) {
   const on = !S.data.live.on; el.style.opacity = .6;
   try { S.data = Object.assign(S.data, await api('botLive', { on })); toast(on ? botName() + ' is answering again 💪' : botName() + ' is paused. You reply yourself.'); renderMeter(); renderLesson(); }
+  catch (err) { toast(err.message, 1); el.style.opacity = 1; }
+}
+
+async function webToggle(el) {
+  const web = !(S.data.live || {}).web; el.style.opacity = .6;
+  try { S.data = Object.assign(S.data, await api('botLive', { web })); toast(web ? 'Website chat is on. Paste the code on your site 💬' : 'Website chat is off.'); renderLesson(); }
   catch (err) { toast(err.message, 1); el.style.opacity = 1; }
 }
 
