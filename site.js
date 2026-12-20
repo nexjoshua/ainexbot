@@ -12,6 +12,13 @@ const set = (sel, fn) => { const el = $(sel); if (el) fn(el); };
 
 set('#yr', el => el.textContent = new Date().getFullYear());
 set('#fab', el => el.href = wa('Hi Ainexbot! I have a question.'));
+/* AI chat bubble (widget.js): the WhatsApp button stays until the chat is ready, then steps aside */
+if ($('#fab') && !document.querySelector('script[src*="widget.js"]')) {
+  addEventListener('ainexbot-chat-ready', () => set('#fab', el => { el.hidden = true; el.style.display = 'none'; }), { once: true });
+  const w = document.createElement('script'); w.src = 'widget.js?v=1'; w.async = true;
+  w.dataset.bot = 'ainexbot'; w.dataset.whatsapp = contact.wa;
+  document.body.appendChild(w);
+}
 set('#waBand', el => el.href = wa('Hi Ainexbot! Can you show me around?'));
 document.addEventListener('mouseover', e => { const c = e.target.closest('.cta'); if (c && heroBot && !c.contains(e.relatedTarget)) heroBot.set('happy', 900); });
 document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => { Auth.demo(); location.href = 'app.html'; }));
