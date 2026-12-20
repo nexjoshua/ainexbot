@@ -70,7 +70,7 @@ IC.bookings = IC.chart; IC.requests = '<path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.
 
 /* ---------- data ---------- */
 const STAGES = ['New lead', 'Contacted', 'Booked', 'Won'];
-const SOURCES = ['Facebook ad', 'Website form', 'Google', 'Referral', 'Walk-in'];
+const SOURCES = ['Facebook ad', 'Website form', 'Google', 'Referral', 'Walk-in', 'Messenger', 'Instagram', 'Website chat', 'Booking page'];
 function seedAccount(name, industry, city, n) {
   const first = ['Sam', 'Maria', 'Leo', 'Ana', 'Chris', 'Mika', 'Jo', 'Ben', 'Ella', 'Rico', 'Nina', 'Tom', 'Ivy', 'Paolo', 'Kate', 'Dan'];
   const last = ['Reyes', 'Smith', 'Cruz', 'Lee', 'Garcia', 'Brown', 'Santos', 'Wilson', 'Tan', 'Ramos', 'Clark', 'Lim'];
@@ -224,10 +224,10 @@ const sampleConvos = a => {
 const CV = { list: null, cur: null, msgs: null, meta: null, f: 'all', q: '', timer: null, busy: false };
 V.conversations = a => {
   if (!CLOUD || !LITE) return sampleConvos(a);
-  return `<div class="phead"><div><h1>Conversations</h1><p>Messenger and Instagram chats your AI chatbot handled. Read them, reply, or let the bot keep going.</p></div><div class="acts"><button class="btn sec" type="button" id="cvRefresh">${I(IC.reporting)}Refresh</button><a class="btn sec" href="bot.html">${I(IC.agents)}Bot Studio</a></div></div><div id="cv">${loading('Loading your conversations…')}</div>`;
+  return `<div class="phead"><div><h1>Conversations</h1><p>Messenger, Instagram and website chats your AI chatbot handled. Read them, reply, or let the bot keep going.</p></div><div class="acts"><button class="btn sec" type="button" id="cvRefresh">${I(IC.reporting)}Refresh</button><a class="btn sec" href="bot.html">${I(IC.agents)}Bot Studio</a></div></div><div id="cv">${loading('Loading your conversations…')}</div>`;
 };
 const cvWhen = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const t = Date.now() - d; if (t < 6e4) return 'now'; if (t < 36e5) return Math.round(t / 6e4) + 'm'; if (t < 864e5) return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
-const cvChan = c => c === 'ig' ? '<span class="cv-ch ig">Instagram</span>' : '<span class="cv-ch fb">Messenger</span>';
+const cvChan = c => c === 'ig' ? '<span class="cv-ch ig">Instagram</span>' : c === 'web' ? '<span class="cv-ch web">Website</span>' : '<span class="cv-ch fb">Messenger</span>';
 const cvTags = t => (t.booked ? '<span class="cv-tag ok">📅 Booked</span>' : '') + (t.lead ? '<span class="cv-tag">📇 Lead</span>' : '') + (t.paused ? '<span class="cv-tag warn">🙋 You’re handling it</span>' : '');
 async function cvLoad(quiet) {
   const box = $('#cv'); if (!box) return;
@@ -311,7 +311,7 @@ V.contacts = a => {
   const q = ($('#q').value || '').toLowerCase();
   const st = S.stageFilter || '';
   const list = a.contacts.filter(c => (!q || (c.name + c.phone + c.source).toLowerCase().includes(q)) && (!st || c.stage === st));
-  return `<div class="phead"><div><h1>Contacts</h1><p>${a.contacts.length} contacts in ${esc(a.name)}</p></div><div class="acts"><button class="btn" id="newContact" type="button">${I(IC.plus)}Add contact</button></div></div>${sampleTag(a)}
+  return `<div class="phead"><div><h1>Contacts</h1><p>${a.contacts.length} contacts in ${esc(a.name)}${CLOUD && !a.sample ? ' · people who chat with your bot, book or send a form are added for you' : ''}</p></div><div class="acts"><button class="btn" id="newContact" type="button">${I(IC.plus)}Add contact</button></div></div>${sampleTag(a)}
   <div class="card"><div class="toolbar"><input class="input" id="q2" type="search" placeholder="Search name, phone or source" value="${esc($('#q').value)}" aria-label="Search contacts">
     <select class="input" id="stageFilter" aria-label="Filter by stage"><option value="">All stages</option>${STAGES.map(s => `<option ${st === s ? 'selected' : ''}>${s}</option>`).join('')}</select><span class="small mute">${list.length} shown</span></div>
   <div class="scroll"><table class="tbl stack"><thead><tr><th>Name</th><th>Phone</th><th>Source</th><th>Stage</th><th>Value</th><th>Created</th><th></th></tr></thead><tbody>
@@ -869,6 +869,52 @@ AFTER.settings = async () => {
   };
 };
 
+/* ---------- contacts fill themselves: everyone who chatted with the bot, booked, or sent a form ---------- */
+let contactSync = 0;
+async function syncContacts(r) {
+  const a = acct();
+  if (!CLOUD || !a || a.sample || Date.now() - contactSync < 60000) return;
+  contactSync = Date.now();
+  const [ch, st] = await Promise.all([liteApi('botChats').catch(() => null), liteApi('stats').catch(() => null)]);
+  const day = iso => { const d = new Date(iso); return isNaN(d) ? ymd(today()) : ymd(d); };
+  const key = (n, p, e) => (String(p || '').replace(/\D/g, '').slice(-9) || String(e || '').toLowerCase() || String(n || '').toLowerCase()).trim();
+  let added = 0, changed = 0;
+  const upsert = (ext, o) => {
+    let c = a.contacts.find(x => x.ext === ext) || (o.match && a.contacts.find(x => x.match && x.match === o.match));
+    if (!c) {
+      c = { id: uid(), ext, name: o.name, phone: o.phone || '', email: o.email || '', source: o.source, stage: o.booked ? 'Booked' : 'New lead', value: 0, created: o.created, match: o.match || '', msgs: [] };
+      a.contacts.unshift(c); added++; return;
+    }
+    let ch2 = false;
+    if (!c.ext) { c.ext = ext; ch2 = true; }
+    if (o.phone && !c.phone) { c.phone = o.phone; ch2 = true; }
+    if (o.email && !c.email) { c.email = o.email; ch2 = true; }
+    if (o.name && /customer|visitor/i.test(c.name) && !/customer|visitor/i.test(o.name)) { c.name = o.name; ch2 = true; }
+    if (o.booked && c.stage === 'New lead') { c.stage = 'Booked'; ch2 = true; }
+    if (ch2) changed++;
+  };
+  const SRC = { ig: 'Instagram', web: 'Website chat', messenger: 'Messenger' };
+  (ch && ch.threads || []).forEach(t => {
+    if (t.channel === 'web' && !t.lead && !t.phone && !t.email) return;          // a visitor who only said hi isn't a contact yet
+    upsert('chat:' + t.thread, { name: t.name, phone: t.phone, email: t.email, source: SRC[t.channel] || 'Messenger', booked: t.booked, created: day(t.created || t.at), match: t.phone || t.email ? key(t.name, t.phone, t.email) : '' });
+  });
+  if (st) {
+    [...(st.upcoming || []), ...(st.past || [])].forEach(b => {
+      if (b.status === 'cancelled') return;
+      upsert('book:' + b.start + ':' + b.name, { name: b.name, phone: b.phone, email: b.email, source: /chat/i.test(b.notes) ? (/instagram/i.test(b.notes) ? 'Instagram' : /website/i.test(b.notes) ? 'Website chat' : 'Messenger') : 'Booking page', booked: true, created: day(b.start), match: key(b.name, b.phone, b.email) });
+    });
+    (st.leads || []).forEach(l => {
+      const src = /instagram/i.test(l.source) ? 'Instagram' : /website ai/i.test(l.source) ? 'Website chat' : /messenger/i.test(l.source) ? 'Messenger' : 'Website form';
+      upsert('lead:' + l.created + ':' + l.name, { name: l.name || l.phone || l.email || 'New lead', phone: l.phone, email: l.email, source: src, created: day(l.created), match: key(l.name, l.phone, l.email) });
+    });
+  }
+  if (added || changed) {
+    save();
+    if (added) toast(added === 1 ? '1 new contact from your chats and bookings' : added + ' new contacts from your chats and bookings');
+    if (location.hash.slice(1) === r) { $('#view').innerHTML = V[r](acct()); if (r === 'dashboard') drawChart(); }
+  }
+}
+
 /* ---------- bookings & leads ---------- */
 V.bookings = () => `<div class="phead"><div><h1>Bookings & leads</h1><p>Everyone who booked or asked about your business through Ainexbot.</p></div><div class="acts"><a class="btn sec" href="#booking">My booking page</a></div></div><div id="bl">${CLOUD ? loading() : demoBox('See your bookings and leads')}</div>`;
 AFTER.bookings = async () => {
@@ -1066,6 +1112,7 @@ function route() {
   if (r === 'work') liveBot = Mascot.mount($('#workBot'), { size: '200px', greet: 'Here’s what we’ve built!' });
   if (r === 'builder' && (S.btab || 'build') === 'build') { drawFlow(); if (S.showTest) { S.showTest = 0; testPanel(); } }
   if (r === 'conversations') { const m = $('#msgs'); if (m) m.scrollTop = m.scrollHeight; }
+  if (r === 'contacts' || r === 'opportunities' || r === 'dashboard') syncContacts(r);
   if (AFTER[r]) AFTER[r]().then(() => { if (r === 'booking') checkCal(); }).catch(() => {});
   if (r === 'contact' && pick) { const n = $('#need'); if ([...n.options].some(o => o.text === pick)) n.value = pick; pick = ''; }
   window.scrollTo(0, 0);
