@@ -184,3 +184,9 @@ code{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size
 .toggle.locked .sw2::after{left:3px!important}
 .toggle.locked a{color:#facc15;font-weight:600}
 .pro-pill{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;color:#422006;background:#facc15;border-radius:99px;padding:2px 7px;vertical-align:middle}
+/* website chat */
+.webh{margin:26px 0 6px;font-size:17px}
+.webcode{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);margin:4px 0 12px}
+.webcode code{flex:1;min-width:0;font-size:12.5px;line-height:1.5;word-break:break-all;color:#c9f5ec}
+.steps code{font-size:12px;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px}
+@media(max-width:560px){.webcode{flex-direction:column;align-items:stretch}}
