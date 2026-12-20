@@ -610,3 +610,5 @@ body:has(.convo) .fab{display:none}
 .av img{width:100%;height:100%;object-fit:contain;display:block}
 @media(max-width:1000px){.set-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.set-two{grid-template-columns:minmax(0,1fr)}.set-logo{flex-direction:column;align-items:flex-start}}
+.cv-ch.web{background:#e6f7ef;color:#067647}
+.cv .av.web{background:linear-gradient(135deg,#10b981,#0ea5e9);color:#fff}
